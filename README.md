@@ -1,173 +1,85 @@
-# 🎓 FlowMind — Student Workspace
+# FlowMind: slides in, study notes out
 
-FlowMind is a full-stack workspace for university students. Manage your **assignments**, let Data Structures and Algorithms (DSA) **plan** the best order to do them in, keep your **notes** in course folders (SE, ISL, DSA, ...), and let AI turn your notes into **study-notes PDFs**. An AI study coach is one click away on every page.
+Upload your lecture slides (PowerPoint or PDF) and FlowMind's AI writes clear study notes. They are saved by course, so you can read them later, download them as a PDF, ask questions about them, and **test yourself** on them. Your scores show which notes to revise next.
 
-## 🌐 Live Demo
+## The four tabs
 
-**[Launch FlowMind](https://flow-mind-xi.vercel.app)**
+| Tab | What you do |
+| --- | --- |
+| **1. Create** | Drop a `.pptx` or `.pdf` (or paste text), pick the course (SE, DSA, ISL…), press **Make my notes**. |
+| **2. Notes** | Every note, by course. Search inside them, sort them, open one to read it, download the PDF, ask the AI about it, delete (with Undo). |
+| **3. Test** | Multiple-choice questions made from a note. A wrong answer comes back at the end for a second try. Your score is saved. |
+| **4. Progress** | Average and best scores, recent tests, the notes to **revise next**, and your recent activity. |
 
-**[Backend API Documentation](https://flowmind-backend-rho.vercel.app/docs)**
+No OpenAI key yet? Press **try a sample note** on the Create tab: a ready-made note and test, so you can try everything.
 
-## ✨ Key Features
+## Data structures and algorithms (DSA course)
 
-- **Today**: what to do next, hours of work left, deadlines this week, progress
-- **Assignments**: course, hours of work, deadline and priority; To do → In progress → Submitted
-- **Plan**: draw prerequisites ("finish the design doc before the final report") and get the best order:
-  prerequisites first, then the earliest deadline (min-heap), with the **critical path** highlighted
-- **Notes**: a folder per course (SE, ISL and DSA are created for you, add more any time)
-  - upload lecture **PDFs** or **type** notes
-  - tick notes and press **Summarize with AI** to get a **study-notes PDF** (overview, key points,
-    key terms, practice questions), saved in the same folder
-  - every note opens or downloads as a PDF
-  - **search all notes** with an inverted index
-- **AI study coach** (OpenAI): ask what to work on next, about deadlines, or to explain course content
-- Circular prerequisite detection, undo (stack), activity timeline (linked list), find by ID (BST)
-- One-click sample assignments for demos, three colour themes, works on phones
-- Everything (including PDFs) is stored in the database: SQLite locally, Neon PostgreSQL online
+All of them are written by hand, with comments, in [backend/algorithms.py](backend/algorithms.py) and [frontend/src/lib/queue.ts](frontend/src/lib/queue.ts). Run `python algorithms.py` in `backend/` for the self-test.
 
-## 🧭 How to Use FlowMind
+| # | Data structure / algorithm | Where you see it | Why this one |
+| --- | --- | --- | --- |
+| 1 | **Singly linked list** | Progress → Recent activity | Adding an event at the end is O(1) |
+| 2 | **Stack** (LIFO) | Notes → Delete → **Undo** | Undo brings back the *last* thing deleted |
+| 3 | **Inverted index** (hash map: word → notes) | Notes → Search | Finds notes containing every search word without reading every note |
+| 4 | **Merge sort** (stable, O(n log n)) | Notes → Sort, course list | Sort by newest, oldest, A–Z or best score |
+| 5 | **Min-heap** (priority queue) | Progress → Revise next | Pulls out the weakest notes first: never tested, then lowest score |
+| 6 | **Queue** (FIFO, linked list) | Test tab | Questions wait in a queue; a wrong one is enqueued again at the back |
 
-| Page | What you do there |
-|---|---|
-| **Today** | See what to do next (press **Start** / **Submit**), hours left, deadlines and recent activity. Empty? Press **Load sample assignments** |
-| **Assignments** | Add assignments, set them to To do / In progress / Submitted, delete them, and find any assignment by ID |
-| **Plan** | 1. Link prerequisites with arrows → 2. Generate the plan → 3. Work from top to bottom |
-| **Notes** | Pick a course folder → **Upload PDF** or **Write note** → tick notes → **Summarize with AI** → open or download the PDF |
+## Tech stack
 
-The **Ask AI** button (bottom right, on every page) opens the study coach. It knows your assignments, plan and course folders, and can mark an assignment as started or submitted when you tell it.
+- **Frontend:** Next.js 16, React 19, TypeScript, Tailwind CSS v4, JSZip (reads PowerPoint files in the browser)
+- **Backend:** FastAPI, SQLAlchemy, Pydantic, pypdf (reads PDFs), fpdf2 (makes the notes PDF)
+- **AI:** OpenAI Agents SDK, with structured output (the AI must answer in our exact note and test shapes) and an input guardrail
+- **Database:** SQLite locally, Neon PostgreSQL when deployed
+- **Hosting:** Vercel (two projects: frontend and backend)
 
-If two assignments wait for each other (a loop), the scheduler detects the cycle and marks them red on the graph. Press **Undo** to go back.
+## How it works
 
-## 🛠️ Tech Stack
-
-| Layer | Technologies |
-|---|---|
-| Frontend | Next.js, React.js, TypeScript |
-| Styling | Tailwind CSS, Lucide Icons |
-| Graph Visualization | React Flow |
-| AI Assistant | OpenAI Agents SDK (chat + study-note summaries) |
-| PDFs | pypdf (read text), fpdf2 (create PDFs) |
-| Backend | Python, FastAPI |
-| ORM | SQLAlchemy |
-| Database | Neon PostgreSQL, SQLite (Local) |
-| Deployment | Vercel |
-| Version Control | Git & GitHub |
-| Project Management | Jira, Scrum |
-
-## 🧠 Data Structures & Algorithms
-
-| Data Structure / Algorithm | Implementation | Code | Where you see it |
-|---|---|---|---|
-| Graph | Assignments and their prerequisites | `backend/algorithms.py` → `build_graph` | Plan, step 1 |
-| Adjacency List | Graph representation | `backend/algorithms.py` → `build_graph` | Plan, step 1 |
-| Topological Sort | Valid order (Kahn's algorithm) | `backend/algorithms.py` → `smart_schedule` | Plan step 2, Today → Do next |
-| Min Heap | Earliest deadline first, then priority | `backend/algorithms.py` → `smart_schedule` | The plan order |
-| Critical Path (DP) | Longest prerequisite chain, O(V + E) | `backend/algorithms.py` → `critical_path` | Orange path on the graph, "critical" tags |
-| Cycle Detection | Impossible plans (loops) | `backend/algorithms.py` → `CircularDependencyError` | Red "In a loop" assignments on the graph |
-| Inverted Index (hash map) | Search all notes: word → notes | `backend/algorithms.py` → `InvertedIndex` | Notes, **Search all notes** |
-| Stack | Undo | `frontend/src/lib/stack.ts` (also `ActionStack` in `algorithms.py`) | Plan, **Undo** button |
-| Singly Linked List | Activity history | `backend/algorithms.py` → `ActivityLinkedList` | Today, **Recent activity** |
-| Binary Search Tree | Find an assignment by ID (balanced build) | `backend/algorithms.py` → `TaskBST` | Assignments, **Find an assignment by ID** (shows the search path) |
-
-Every DSA function in `backend/algorithms.py` has step-by-step comments, examples and its time complexity. Run the self-test to see each one work:
-
-```bash
-cd backend
-python algorithms.py
+```
+ Browser (Next.js)                         Backend (FastAPI)                       OpenAI
+ ─────────────────                         ─────────────────                       ──────
+ .pptx ─ read with JSZip ──┐
+ .pdf ──────────────────────┼─ text ─▶ POST /notes/generate ─▶ ai/jobs.write_notes ─▶ notes (JSON)
+ pasted text ───────────────┘                    │ saved in study_notes
+ Notes tab  ◀── GET /notes  (inverted index search, merge sort)
+ Test tab   ◀── GET /notes/{id}/quiz  (AI writes it once, then it is saved)
+            ──▶ POST /notes/{id}/attempts
+ Progress   ◀── GET /progress  (min-heap: revise next, linked list: activity)
 ```
 
-## 🏗️ System Architecture
+## Project structure
 
-```mermaid
-flowchart TD
-    U[User] --> F[Next.js Frontend]
-    F -->|REST API| B[FastAPI Backend]
-    B --> D[DSA Engine]
-    B --> S[SQLAlchemy ORM]
-    S --> P[Neon PostgreSQL]
-    D --> G[Graph and Topological Sort]
-    D --> H[Priority Scheduling]
-    D --> T[Binary Search Tree]
-    D --> C[Critical Path]
-    D --> I[Inverted Index]
-    B --> N[Notes: folders, PDFs]
-    N -->|summarize| O
-    B --> A[AI Study Coach]
-    A -->|Agents SDK| O[OpenAI]
+```
+backend/
+  main.py          all API routes (each one says which DSA it uses)
+  algorithms.py    the DSA: linked list, stack, inverted index, merge sort, min-heap
+  database.py      two tables: study_notes, quiz_attempts
+  documents.py     PDF text reading + the notes PDF
+  sample.py        the ready-made sample note and test
+  ai/              OpenAI: config, setup, guardrail, retry, jobs (notes, test, tutor)
+frontend/src/
+  app/             the four tabs: page.tsx (Create), notes/, test/, progress/
+  components/      Shell (header + tabs), NoteReader, AskBox, ui
+  lib/             api, queue (DSA 6), read-slides, store, format, theme
 ```
 
-## 📂 Project Structure
+## Run it on your computer
 
-```text
-FlowMind/
-├── backend/
-│   ├── main.py                  # FastAPI routes: assignments, plan, DSA, chat
-│   ├── database.py              # tables (tasks, folders, notes) + database connection
-│   ├── algorithms.py            # DSA engine (all data structures & algorithms)
-│   ├── notes/                   # course folders and notes
-│   │   ├── routes.py            # /folders, /notes, upload, summaries, search
-│   │   ├── pdf_tools.py         # read text from PDFs, create PDFs
-│   │   └── summarize.py         # AI study notes (OpenAI Agents SDK)
-│   ├── chat/                    # AI study coach (OpenAI Agents SDK)
-│   │   ├── config.py            # settings from backend/.env
-│   │   ├── setup.py             # connects to OpenAI once at start-up
-│   │   ├── coach.py             # the agent
-│   │   ├── prompts.py           # its instructions (assignments, plan, folders)
-│   │   ├── tools.py             # set_assignment_status tool
-│   │   ├── guardrails.py        # blocks prompt-injection attempts
-│   │   ├── retry.py             # retries rate-limited calls
-│   │   └── service.py           # runs one chat turn, streams the reply
-│   ├── .env.example             # copy to .env and add your OpenAI key
-│   └── requirements.txt
-├── frontend/
-│   ├── src/
-│   │   ├── app/
-│   │   │   ├── layout.tsx       # wraps every page (sidebar + shared data + theme)
-│   │   │   ├── page.tsx         # Today
-│   │   │   ├── assignments/     # Assignments page (status, delete, BST search)
-│   │   │   ├── plan/            # Plan page (graph, undo, plan, critical path)
-│   │   │   └── notes/           # Notes page (folders, upload, AI summaries, search)
-│   │   ├── components/          # sidebar, chat panel, dialogs, UI pieces, graph
-│   │   └── lib/                 # API client, types, stack, themes, sample data, helpers
-│   └── package.json
-├── .gitignore
-└── README.md
-```
-
-## ⚙️ Local Installation
-
-Clone the repository:
-
-```bash
-git clone https://github.com/M-AreebKhan/FlowMind.git
-cd FlowMind
-```
-
-### Backend Setup
+**Backend** (Python 3.11+):
 
 ```bash
 cd backend
 python -m venv venv
-```
-
-Activate the virtual environment on Windows:
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-Install dependencies and start the API:
-
-```bash
+venv\Scripts\activate          # Windows  (macOS/Linux: source venv/bin/activate)
 pip install -r requirements.txt
+copy .env.example .env         # then open .env and put your key after OPENAI_API_KEY=
 uvicorn main:app --reload
 ```
 
-Backend: http://localhost:8000
+The API runs at http://127.0.0.1:8000 (docs at `/docs`).
 
-### Frontend Setup
-
-Open a separate terminal from the project root:
+**Frontend** (Node 20+), in a second terminal:
 
 ```bash
 cd frontend
@@ -175,65 +87,31 @@ npm install
 npm run dev
 ```
 
-Frontend: http://localhost:3000
+Open http://localhost:3000.
 
-## 🔗 Environment Variables
+## Deploy to Vercel
 
-Frontend:
+Import this GitHub repository into Vercel **twice**:
 
-```env
-NEXT_PUBLIC_API_URL=http://127.0.0.1:8000
-```
+1. **Backend project**: Root Directory `backend`. Environment Variables:
+   - `OPENAI_API_KEY`: your OpenAI key
+   - `OPENAI_MODEL`: `gpt-5.6-luna` (optional)
+   - `DATABASE_URL`: your Neon PostgreSQL connection string
+   - `FRONTEND_URL`: the website's address from step 2 (add it after step 2, then redeploy)
+2. **Frontend project**: Root Directory `frontend`. Environment Variable:
+   - `NEXT_PUBLIC_API_URL`: the backend's address from step 1 (no slash at the end)
 
-For production, configure the deployed backend URL.
+After adding or changing environment variables, **redeploy** the project (Deployments → … → Redeploy); Vercel only reads them when it builds.
 
-The backend uses SQLite locally and supports Neon PostgreSQL through the DATABASE_URL environment variable. Older databases get the new `hours` column added automatically at start-up.
+Limits: PDFs up to 4 MB (Vercel's upload limit; PowerPoint files are read in the browser, so any size works). Scanned PDFs without a text layer can't be read. The notes PDF uses a Latin font, so the AI writes Arabic terms in Latin letters (e.g. "Tawhid").
 
-Backend (AI study coach), in `backend/.env` locally or in the Vercel project settings:
-
-```env
-OPENAI_API_KEY=your-openai-key
-OPENAI_MODEL=gpt-5.6-luna
-```
-
-Without `OPENAI_API_KEY` the app works normally; the chat and **Summarize with AI** explain how to set it up. OpenAI bills per use.
-
-PDF uploads are limited to 4 MB (Vercel's request limit). Scanned PDFs without a text layer can be stored but not summarized or searched. Generated PDFs use a Latin font, so the AI writes Arabic terms in Latin letters (e.g. "Tawhid").
-
-Never commit database credentials or private environment files.
-
-## ☁️ Production Deployment
-
-- Frontend: Vercel
-- Backend: Vercel
-- Database: Neon PostgreSQL
-- GitHub-based automated deployments
-
-## 📚 Learning Outcomes
-
-- Full-stack application development
-- REST API integration
-- Practical implementation of DSA
-- Cloud database integration
-- AI integration with the OpenAI Agents SDK (streaming, tools, guardrails)
-- TypeScript and production build debugging
-- CORS configuration
-- Environment variable management
-- Agile software development
-
-## 👨‍💻 Development Team
+## Development team
 
 - Areeb Khan
 - Saad Aslam
 
-## 🎓 Academic Project
+A university project combining Data Structures and Algorithms with Software Engineering (planned and tracked in Jira).
 
-Developed as a university project combining Data Structures and Algorithms with Software Engineering principles.
+## Demo limitations
 
-## ⚠️ Demo Limitations
-
-This project is currently intended for educational and portfolio demonstration purposes. Authentication is not yet implemented, so only sample data should be used. Activity history is kept in memory and may reset in serverless deployments. Prerequisites are saved in the browser, so they are per device.
-
----
-
-Built with a passion for software engineering, problem-solving, and full-stack development.
+There are no user accounts yet, so everyone using one deployment shares the same notes. The undo stack and the activity list live in the backend's memory, so they reset when the server restarts (on Vercel that can happen at any time).

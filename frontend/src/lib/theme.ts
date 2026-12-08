@@ -3,8 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { DEFAULT_THEME, THEMES, THEME_STORAGE_KEY, type ThemeId } from "./theme-config";
 
-// Theme switching for the browser. The theme list itself is in lib/theme-config.ts.
-export { THEMES, type ThemeId } from "./theme-config";
+// Theme switching in the browser. The theme list itself is in lib/theme-config.ts.
 
 function isThemeId(value: string | null): value is ThemeId {
   return THEMES.some((theme) => theme.id === value);
@@ -22,7 +21,6 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-/** Switch theme: update <html>, remember it, and re-render every component using useTheme(). */
 export function setTheme(id: ThemeId) {
   document.documentElement.setAttribute("data-theme", id);
   try {
@@ -33,7 +31,6 @@ export function setTheme(id: ThemeId) {
   listeners.forEach((listener) => listener());
 }
 
-/** React hook: the active theme id. */
 export function useTheme(): ThemeId {
   return useSyncExternalStore(subscribe, currentTheme, () => DEFAULT_THEME);
 }
