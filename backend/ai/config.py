@@ -1,11 +1,11 @@
-"""Chat settings, read from backend/.env (or the real environment on Vercel) through pydantic-settings.
+"""AI settings, read from backend/.env (or the real environment on Vercel) through pydantic-settings.
 
-    OPENAI_API_KEY=sk-...          required for the assistant to answer
+    OPENAI_API_KEY=sk-...          required for the AI features (notes, tests, questions)
     OPENAI_MODEL=gpt-5.6-luna      optional
     OPENAI_MOCK_MODE=true/false    optional, see is_mock_mode
 
-In mock mode the chat endpoint answers 503 and the website shows that the assistant is not set up:
-nothing is sent to OpenAI and nothing is spent.
+Without a key, FlowMind still works (you can read, search, test and track the sample note); the AI
+buttons explain how to add the key. Nothing is sent to OpenAI and nothing is spent.
 """
 
 from functools import lru_cache
@@ -25,14 +25,14 @@ class Settings(BaseSettings):
     # Mock mode is an explicit flag first ("true" / "false"); only when unset is it inferred from a missing or
     # placeholder key, so a deployment with a real key never silently falls into mock mode.
     openai_mock_mode: str = ""
-    openai_timeout_seconds: float = 30.0
+    openai_timeout_seconds: float = 90.0     # writing notes from a long deck can take a while
     openai_max_retries: int = 1
 
-    chat_max_message_chars: int = 1000
-    chat_history_items: int = 20  # how many earlier messages the model sees each turn
-    # OpenAI tracing of runs (a debugging dashboard on platform.openai.com). Off by default; when on, message
-    # contents are still left out (see RunConfig in service.py).
-    chat_tracing: bool = False
+    max_source_chars: int = 60_000           # slide text sent to the AI (about 15k words)
+    max_question_chars: int = 1000
+    # OpenAI tracing (a debugging dashboard on platform.openai.com). Off by default; when on, contents are
+    # still left out.
+    ai_tracing: bool = False
 
     @property
     def is_mock_mode(self) -> bool:
@@ -45,10 +45,16 @@ class Settings(BaseSettings):
         return not key or key.startswith("sk-your") or key == "changeme"
 
     @property
-    def chat_enabled(self) -> bool:
+    def ai_enabled(self) -> bool:
         return not self.is_mock_mode
 
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+NOT_SET_UP = (
+    "The AI isn't set up yet. Put your OpenAI key after OPENAI_API_KEY= in backend/.env "
+    "(or in your Vercel project's Environment Variables) and restart the backend."
+)

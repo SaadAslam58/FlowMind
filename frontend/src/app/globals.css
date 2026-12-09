@@ -1,180 +1,154 @@
 @import "tailwindcss";
 
 /* ==================================================================
-   FlowMind themes
-   ------------------------------------------------------------------
+   FlowMind look: a study desk.
+   Warm paper, ink, an orange pen and highlighter colours.
+
    Components never use fixed colours. They use these named colours
-   (Tailwind classes like bg-panel, text-fg, text-muted, bg-accent,
-   text-danger-fg ...). Each theme below fills them with its own values,
-   so switching data-theme on <html> restyles the whole app.
+   (bg-paper, text-ink, text-muted, bg-accent, bg-marker ...). Each theme
+   fills them with its own values, so switching data-theme on <html>
+   restyles the whole app.
    ================================================================== */
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-serif: var(--font-fraunces);
 
-  /* surfaces */
-  --color-canvas: var(--canvas); /* page background */
-  --color-panel: var(--panel); /* cards, sidebar */
-  --color-raised: var(--raised); /* inputs and boxes inside cards */
+  --color-desk: var(--desk); /* page background */
+  --color-paper: var(--paper); /* cards */
+  --color-raised: var(--raised); /* inputs, boxes inside cards */
   --color-line: var(--line); /* borders */
   --color-line-strong: var(--line-strong);
 
-  /* text */
-  --color-fg: var(--fg); /* headings, important text */
-  --color-fg-soft: var(--fg-soft); /* normal text */
-  --color-muted: var(--muted); /* secondary text */
-  --color-subtle: var(--subtle); /* hints, captions */
+  --color-ink: var(--ink); /* headings, important text */
+  --color-ink-soft: var(--ink-soft); /* normal text */
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
 
-  /* brand */
-  --color-accent: var(--accent);
-  --color-accent-2: var(--accent-2); /* second colour of the brand gradient */
-  --color-accent-fg: var(--accent-fg); /* accent coloured text */
-  --color-on-accent: var(--on-accent); /* text on top of an accent button */
+  --color-accent: var(--accent); /* the orange pen */
+  --color-accent-ink: var(--accent-ink); /* orange text */
+  --color-on-accent: var(--on-accent);
+  --color-inverse: var(--inverse); /* dark pill (active tab) */
+  --color-on-inverse: var(--on-inverse);
 
-  /* meaning */
-  --color-success: var(--success);
-  --color-success-fg: var(--success-fg);
-  --color-warning: var(--warning);
-  --color-warning-fg: var(--warning-fg);
-  --color-danger: var(--danger);
-  --color-danger-fg: var(--danger-fg);
-  --color-info: var(--info);
-  --color-info-fg: var(--info-fg);
+  /* highlighters */
+  --color-marker: var(--marker); /* yellow */
+  --color-mint: var(--mint);
+  --color-mint-ink: var(--mint-ink);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-lilac: var(--lilac);
+  --color-lilac-ink: var(--lilac-ink);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
 }
 
-/* ---------- Theme 1: Midnight (dark, violet) - the default ---------- */
+/* ---------- Paper (light) - the default ---------- */
 :root,
-:root[data-theme="midnight"] {
-  color-scheme: dark;
-  --canvas: #090a13;
-  --panel: #11121e;
-  --raised: #191b2b;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --fg: #f5f5fc;
-  --fg-soft: #d3d5e6;
-  --muted: #9a9db7;
-  --subtle: #6d7090;
-  --accent: #7c3aed;
-  --accent-2: #c026d3;
-  --accent-fg: #c4b5fd;
-  --on-accent: #ffffff;
-  --success: #10b981;
-  --success-fg: #6ee7b7;
-  --warning: #f59e0b;
-  --warning-fg: #fcd34d;
-  --danger: #f43f5e;
-  --danger-fg: #fda4af;
-  --info: #0ea5e9;
-  --info-fg: #7dd3fc;
-  --glow-1: rgb(124 58 237 / 0.22);
-  --glow-2: rgb(192 38 211 / 0.12);
-  --dot: rgb(255 255 255 / 0.05);
-  --avatar-l: 72%;
-}
-
-/* ---------- Theme 2: Daylight (light, indigo) ---------- */
-:root[data-theme="daylight"] {
+:root[data-theme="paper"] {
   color-scheme: light;
-  --canvas: #f4f5fa;
-  --panel: #ffffff;
-  --raised: #f1f3f9;
-  --line: rgb(15 23 42 / 0.09);
-  --line-strong: rgb(15 23 42 / 0.18);
-  --fg: #0f172a;
-  --fg-soft: #334155;
-  --muted: #586174;
-  --subtle: #8b93a5;
-  --accent: #4f46e5;
-  --accent-2: #9333ea;
-  --accent-fg: #4338ca;
+  --desk: #f4eee2;
+  --paper: #fffcf5;
+  --raised: #f1eadc;
+  --line: #e4dac6;
+  --line-strong: #cfc0a3;
+  --ink: #1c1a15;
+  --ink-soft: #3b372e;
+  --muted: #6f685a;
+  --subtle: #9a917e;
+  --accent: #e85d2f;
+  --accent-ink: #c2461c;
   --on-accent: #ffffff;
-  --success: #059669;
-  --success-fg: #047857;
-  --warning: #d97706;
-  --warning-fg: #b45309;
-  --danger: #e11d48;
-  --danger-fg: #be123c;
-  --info: #0284c7;
-  --info-fg: #0369a1;
-  --glow-1: rgb(79 70 229 / 0.13);
-  --glow-2: rgb(147 51 234 / 0.08);
-  --dot: rgb(15 23 42 / 0.06);
-  --avatar-l: 38%;
+  --inverse: #1c1a15;
+  --on-inverse: #fffcf5;
+  --marker: #ffe680;
+  --mint: #c9eed7;
+  --mint-ink: #1d7a45;
+  --coral: #ffd3c6;
+  --coral-ink: #b8361a;
+  --sky: #d3e5ff;
+  --sky-ink: #2456a6;
+  --lilac: #e6dcff;
+  --lilac-ink: #5b3db0;
+  --peach: #ffe2c2;
+  --peach-ink: #a35a12;
+  --dot: rgb(28 26 21 / 0.07);
+  --shadow: 0 1px 0 rgb(28 26 21 / 0.04), 0 8px 24px -12px rgb(28 26 21 / 0.18);
 }
 
-/* ---------- Theme 3: Ocean (dark, cyan) ---------- */
-:root[data-theme="ocean"] {
+/* ---------- Night (dark) ---------- */
+:root[data-theme="night"] {
   color-scheme: dark;
-  --canvas: #04111a;
-  --panel: #0a1b26;
-  --raised: #102633;
-  --line: rgb(255 255 255 / 0.08);
-  --line-strong: rgb(255 255 255 / 0.16);
-  --fg: #effbff;
-  --fg-soft: #c8dfe8;
-  --muted: #8eaab8;
-  --subtle: #62808e;
-  --accent: #22d3ee;
-  --accent-2: #34d399;
-  --accent-fg: #67e8f9;
-  --on-accent: #04202b;
-  --success: #10b981;
-  --success-fg: #6ee7b7;
-  --warning: #f59e0b;
-  --warning-fg: #fcd34d;
-  --danger: #f43f5e;
-  --danger-fg: #fda4af;
-  --info: #38bdf8;
-  --info-fg: #7dd3fc;
-  --glow-1: rgb(34 211 238 / 0.16);
-  --glow-2: rgb(52 211 153 / 0.1);
-  --dot: rgb(255 255 255 / 0.05);
-  --avatar-l: 72%;
+  --desk: #14130f;
+  --paper: #1e1c17;
+  --raised: #29261f;
+  --line: rgb(255 248 230 / 0.09);
+  --line-strong: rgb(255 248 230 / 0.18);
+  --ink: #f6f0e3;
+  --ink-soft: #ddd5c4;
+  --muted: #a49c8a;
+  --subtle: #7a7364;
+  --accent: #ff7a4d;
+  --accent-ink: #ff9b78;
+  --on-accent: #1c1a15;
+  --inverse: #f6f0e3;
+  --on-inverse: #1c1a15;
+  --marker: rgb(255 214 64 / 0.3);
+  --mint: rgb(74 214 130 / 0.18);
+  --mint-ink: #7ee2a6;
+  --coral: rgb(255 110 80 / 0.2);
+  --coral-ink: #ff9d86;
+  --sky: rgb(100 160 255 / 0.2);
+  --sky-ink: #9cc2ff;
+  --lilac: rgb(160 130 255 / 0.2);
+  --lilac-ink: #c3b1ff;
+  --peach: rgb(255 170 80 / 0.2);
+  --peach-ink: #ffc58a;
+  --dot: rgb(255 248 230 / 0.05);
+  --shadow: 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 28px -14px rgb(0 0 0 / 0.7);
 }
 
-/* ==================================================================
-   Page background: two soft glows in the theme colours + a dot grid
-   ================================================================== */
+html {
+  background: var(--desk);
+}
+
 body {
-  background-color: var(--canvas);
-  background-image:
-    radial-gradient(900px 460px at 88% -140px, var(--glow-1), transparent 70%),
-    radial-gradient(760px 420px at 12% -120px, var(--glow-2), transparent 70%),
-    radial-gradient(var(--dot) 1px, transparent 1px);
-  background-size:
-    auto,
-    auto,
-    22px 22px;
-  background-attachment: fixed;
-  transition: background-color 200ms ease;
+  /* dotted notebook paper */
+  background-color: var(--desk);
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--accent) 35%, transparent);
-  color: var(--fg);
+  background: var(--marker);
+  color: var(--ink);
 }
 
-select option {
-  background: var(--panel);
-  color: var(--fg);
+/* A highlighter stroke behind a word: <span class="marker">notes</span> */
+.marker {
+  background: linear-gradient(transparent 55%, var(--marker) 55%, var(--marker) 92%, transparent 92%);
+  padding: 0 0.12em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
-/* Long words (or long text without spaces) wrap instead of overflowing. */
+.shadow-card {
+  box-shadow: var(--shadow);
+}
+
+/* Long words and links wrap instead of pushing the layout wider. */
 .wrap-anywhere {
   overflow-wrap: anywhere;
 }
 
-/* Thin scrollbars inside cards */
 .thin-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
 
-/* ==================================================================
-   Animations
-   ================================================================== */
-@keyframes fade-up {
+@keyframes rise {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -184,81 +158,45 @@ select option {
     transform: none;
   }
 }
-
-.fade-up {
-  animation: fade-up 320ms ease-out both;
+.rise {
+  animation: rise 0.3s ease-out both;
 }
 
-@keyframes toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+@keyframes pop {
+  0% {
+    transform: scale(0.96);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.toast-in {
-  animation: toast-in 180ms ease-out;
-}
-
-/* Row found by the BST search */
-@keyframes found-flash {
-  0%,
   60% {
-    background-color: color-mix(in oklab, var(--accent) 18%, transparent);
+    transform: scale(1.02);
   }
   100% {
-    background-color: transparent;
+    transform: scale(1);
   }
 }
+.pop {
+  animation: pop 0.25s ease-out;
+}
 
-.found-flash {
-  animation: found-flash 4s ease-out;
+@keyframes shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+.shake {
+  animation: shake 0.25s ease-in-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fade-up,
-  .toast-in,
-  .found-flash {
+  .rise,
+  .pop,
+  .shake {
     animation: none;
   }
-}
-
-/* ==================================================================
-   React Flow (the graph on the Workflow page) in the theme colours.
-   React Flow reads these variables before its own defaults.
-   ================================================================== */
-.react-flow {
-  --xy-background-color: transparent;
-  --xy-edge-stroke: var(--accent);
-  --xy-connectionline-stroke: var(--accent);
-  --xy-connectionline-stroke-width: 2;
-  --xy-handle-background-color: var(--accent);
-  --xy-handle-border-color: var(--panel);
-  --xy-controls-button-background-color: var(--raised);
-  --xy-controls-button-background-color-hover: var(--panel);
-  --xy-controls-button-color: var(--fg-soft);
-  --xy-controls-button-color-hover: var(--fg);
-  --xy-controls-button-border-color: var(--line);
-  --xy-controls-box-shadow: none;
-}
-
-/* Bigger connection dots, so they are easy to grab */
-.react-flow .react-flow__handle {
-  width: 12px;
-  height: 12px;
-  border-width: 2px;
-}
-
-.react-flow .react-flow__handle:hover {
-  background-color: var(--accent-2);
-}
-
-.react-flow .react-flow__controls {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 10px;
 }

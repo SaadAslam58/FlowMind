@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
@@ -12,17 +11,17 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  // Pages were renamed over time (Tasks/Topics -> Assignments, Workflow/Study Path -> Plan).
-  // Old links, including the old Graph Studio and Smart Scheduler pages, keep
-  // working by sending visitors to the new pages.
+  // Pages from older versions of FlowMind send visitors to the closest new tab.
   async redirects() {
     return [
-      { source: "/tasks", destination: "/assignments", permanent: false },
-      { source: "/topics", destination: "/assignments", permanent: false },
-      { source: "/workflow", destination: "/plan", permanent: false },
-      { source: "/path", destination: "/plan", permanent: false },
-      { source: "/graph", destination: "/plan", permanent: false },
-      { source: "/scheduler", destination: "/plan", permanent: false },
+      { source: "/assignments", destination: "/notes", permanent: false },
+      { source: "/tasks", destination: "/notes", permanent: false },
+      { source: "/topics", destination: "/notes", permanent: false },
+      { source: "/plan", destination: "/progress", permanent: false },
+      { source: "/workflow", destination: "/progress", permanent: false },
+      { source: "/path", destination: "/progress", permanent: false },
+      { source: "/graph", destination: "/progress", permanent: false },
+      { source: "/scheduler", destination: "/progress", permanent: false },
     ];
   },
 };

@@ -1,34 +1,18 @@
 // Every call to the FastAPI backend goes through this file,
-// so the backend URL and the error handling live in one place.
+// so the backend address and the error handling live in one place.
 
-import type {
-  ActivityHistory,
-  BstSearchResult,
-  Folder,
-  Note,
-  SearchHit,
-  Dependency,
-  NewTaskInput,
-  ScheduleResult,
-  Status,
-  Task,
-} from "./types";
+import type { ChatTurn, Course, Note, NoteSummary, Progress, Quiz, SortBy } from "./types";
 
-export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000").replace(/\/$/, "");
 
-/**
- * Error thrown for every failed request.
- * `blockedTaskIds` is filled when the scheduler finds a circular dependency,
- * so the Workflow page can highlight the tasks that are stuck in the loop.
- */
+/** Error thrown for every failed request. `status` 503 = the AI isn't set up. */
 export class ApiError extends Error {
-  blockedTaskIds: number[];
+  status: number;
 
-  constructor(message: string, blockedTaskIds: number[] = []) {
+  constructor(message: string, status = 0) {
     super(message);
     this.name = "ApiError";
-    this.blockedTaskIds = blockedTaskIds;
+    this.status = status;
   }
 }
 
@@ -37,135 +21,92 @@ export function errorMessage(error: unknown, fallback = "Something went wrong.")
   return error instanceof Error && error.message ? error.message : fallback;
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
+const OFFLINE = "Can't reach the FlowMind backend. Is it running? (locally: uvicorn main:app --reload in /backend)";
+
+async function send<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
-
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      ...options,
-      cache: "no-store",
-      headers: {
-        "Content-Type": "application/json",
-        ...options?.headers,
-      },
-    });
+    response = await fetch(`${API_URL}${path}`, { ...init, cache: "no-store" });
   } catch {
-    throw new ApiError(
-      "Cannot reach the backend. Make sure FastAPI is running on port 8000."
-    );
+    throw new ApiError(OFFLINE);
   }
-
-  if (!response.ok) {
-    throw await readError(response);
-  }
-
+  if (!response.ok) throw await readError(response);
   return (await response.json()) as T;
 }
 
-// FastAPI sends errors as { "detail": ... }.
-// `detail` is usually a string, but for a circular dependency the backend
-// sends { "message": "...", "blocked_task_ids": [..] }.
+function json<T>(path: string, method: string, body?: unknown): Promise<T> {
+  return send<T>(path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+// FastAPI sends errors as { "detail": "..." } (or a list of field problems for 422).
 async function readError(response: Response): Promise<ApiError> {
   try {
     const body = await response.json();
-    const detail = body?.detail;
-
-    if (typeof detail === "string") {
-      return new ApiError(detail);
-    }
-
-    if (detail && typeof detail.message === "string") {
-      const ids: number[] = Array.isArray(detail.blocked_task_ids)
-        ? detail.blocked_task_ids.filter(Number.isInteger)
-        : [];
-      return new ApiError(detail.message, ids);
-    }
-
-    if (Array.isArray(detail)) {
-      // 422 validation errors list every invalid field.
-      return new ApiError("Some fields are invalid. Please check the form.");
-    }
+    if (typeof body?.detail === "string") return new ApiError(body.detail, response.status);
+    if (Array.isArray(body?.detail)) return new ApiError("Some fields are invalid. Please check them.", response.status);
   } catch {
-    // The response was not JSON; use the generic message below.
+    // not JSON: use the message below
   }
-
-  return new ApiError(`Request failed (${response.status}).`);
+  if (response.status === 413) return new ApiError("This file is too big to upload.", 413);
+  return new ApiError(`Request failed (${response.status}).`, response.status);
 }
 
 export const api = {
-  getTasks: () => request<Task[]>("/tasks"),
+  status: () => send<{ ai_enabled: boolean; model: string | null }>("/status"),
 
-  createTask: (input: NewTaskInput) =>
-    request<Task>("/tasks", {
-      method: "POST",
-      body: JSON.stringify(input),
-    }),
-
-  updateStatus: (id: number, status: Status) =>
-    request<Task>(`/tasks/${id}/status`, {
-      method: "PATCH",
-      body: JSON.stringify({ status }),
-    }),
-
-  deleteTask: (id: number) =>
-    request<{ message: string }>(`/tasks/${id}`, { method: "DELETE" }),
-
-  /** DSA: directed graph + Kahn's topological sort + min-heap (backend/algorithms.py) */
-  smartSchedule: (dependencies: Dependency[]) =>
-    request<ScheduleResult>("/smart-schedule", {
-      method: "POST",
-      body: JSON.stringify({ dependencies }),
-    }),
-
-  /** DSA: singly linked list (backend/algorithms.py -> ActivityLinkedList) */
-  getActivity: () => request<ActivityHistory>("/activity-history"),
-
-  /** DSA: binary search tree (backend/algorithms.py -> TaskBST) */
-  bstSearch: (id: number) => request<BstSearchResult>(`/bst/search/${id}`),
-
-  // The AI study coach streams its reply, so it has its own helper: lib/chat-stream.ts
-
-  // ---- Course folders and notes ----
-  getFolders: () => request<Folder[]>("/folders"),
-
-  createFolder: (name: string) =>
-    request<Folder>("/folders", { method: "POST", body: JSON.stringify({ name }) }),
-
-  deleteFolder: (id: number) => request<{ message: string }>(`/folders/${id}`, { method: "DELETE" }),
-
-  getNotes: (folderId: number) => request<Note[]>(`/folders/${folderId}/notes`),
-
-  createTextNote: (folderId: number, title: string, content: string) =>
-    request<Note>(`/folders/${folderId}/notes`, { method: "POST", body: JSON.stringify({ title, content }) }),
-
-  /** Upload a PDF. Sent as a form (multipart), not JSON. */
-  uploadPdf: async (folderId: number, file: File): Promise<Note> => {
+  // ---- Create ----
+  /** The text inside a PDF (read by the backend). PowerPoint is read in the browser: lib/read-slides.ts */
+  pdfText: (file: File) => {
     const form = new FormData();
     form.append("file", file);
-    let response: Response;
-    try {
-      response = await fetch(`${API_URL}/folders/${folderId}/upload`, { method: "POST", body: form });
-    } catch {
-      throw new ApiError("Cannot reach the backend. Make sure FastAPI is running on port 8000.");
-    }
-    if (!response.ok) throw await readError(response);
-    return (await response.json()) as Note;
+    return send<{ text: string; chars: number }>("/notes/extract-pdf", { method: "POST", body: form });
   },
 
-  /** AI study notes from some notes in a folder -> a new PDF note (can take up to a minute). */
-  summarize: (folderId: number, noteIds: number[], title: string) =>
-    request<Note>(`/folders/${folderId}/summaries`, {
-      method: "POST",
-      body: JSON.stringify({ note_ids: noteIds, title }),
-    }),
+  /** AI: slide text -> saved study notes (can take up to a minute). */
+  generate: (input: { course: string; title: string; source_name: string; source_kind: "pptx" | "pdf" | "text"; text: string }) =>
+    json<Note>("/notes/generate", "POST", input),
 
-  deleteNote: (id: number) => request<{ message: string }>(`/notes/${id}`, { method: "DELETE" }),
+  sample: () => json<Note>("/notes/sample", "POST"),
 
-  /** DSA: inverted index (backend/algorithms.py -> InvertedIndex) */
-  searchNotes: (query: string) => request<SearchHit[]>(`/notes/search?q=${encodeURIComponent(query)}`),
+  // ---- Notes ----
+  courses: () => send<Course[]>("/courses"),
+
+  /** DSA 3 (inverted index) when `q` is given, else DSA 4 (merge sort) by `sort`. */
+  notes: (params: { course?: string; q?: string; sort?: SortBy }) => {
+    const query = new URLSearchParams();
+    if (params.course) query.set("course", params.course);
+    if (params.q) query.set("q", params.q);
+    if (params.sort) query.set("sort", params.sort);
+    return send<NoteSummary[]>(`/notes?${query}`);
+  },
+
+  note: (id: number) => send<Note>(`/notes/${id}`),
+
+  /** DSA 2: the deleted note is pushed onto the undo stack. */
+  remove: (id: number) => json<{ message: string }>(`/notes/${id}`, "DELETE"),
+
+  /** DSA 2: pop the undo stack. */
+  undoDelete: () => json<Note>("/notes/undo-delete", "POST"),
+
+  ask: (id: number, question: string, history: ChatTurn[]) =>
+    json<{ answer: string }>(`/notes/${id}/ask`, "POST", { question, history }),
+
+  // ---- Test ----
+  quiz: (id: number, fresh = false) => send<Quiz>(`/notes/${id}/quiz${fresh ? "?fresh=true" : ""}`),
+
+  saveAttempt: (id: number, correct: number, total: number) =>
+    json<{ percent: number }>(`/notes/${id}/attempts`, "POST", { correct, total }),
+
+  // ---- Progress ----
+  /** DSA 5 (min-heap: revise next) + DSA 1 (linked list: activity). */
+  progress: () => send<Progress>("/progress"),
 };
 
 /** Address of a note's PDF: open it in a new tab, or download it. */
-export function notePdfUrl(noteId: number, download = false): string {
-  return `${API_URL}/notes/${noteId}/pdf${download ? "?download=true" : ""}`;
+export function notePdfUrl(id: number, download = false): string {
+  return `${API_URL}/notes/${id}/pdf${download ? "?download=true" : ""}`;
 }

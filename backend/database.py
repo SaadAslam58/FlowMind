@@ -2,17 +2,15 @@
 FlowMind - database
 ===================
 
-All tables live here (SQLite locally, Neon PostgreSQL when deployed on Vercel):
+Two tables (SQLite locally, Neon PostgreSQL when deployed on Vercel):
 
-    tasks     one row = one assignment (title, course, priority, status, hours, deadline)
-    folders   one row = one course folder (SE, ISL, DSA, ...)
-    notes     one row = one note inside a folder:
-                - "pdf"      a PDF the student uploaded (file kept + its text)
-                - "text"     a note typed in the app
-                - "summary"  study notes the AI made from other notes (PDF kept + its text)
+    study_notes     one row = one set of study notes made from your slides
+                    (course, title, the notes, the source text, the saved quiz)
+    quiz_attempts   one row = one finished test (which note, score, when)
 
-Files are stored in the database itself (the `file_data` column), so they work the
-same on a laptop and on Vercel, where the server has no permanent disk.
+The notes and the quiz are stored as JSON text, so their shape can grow
+without database migrations. Older FlowMind tables (tasks, folders, notes)
+may still exist in a shared database; this version simply doesn't use them.
 """
 
 import logging
@@ -21,19 +19,7 @@ from datetime import datetime, timezone
 from threading import Lock
 
 from fastapi import HTTPException
-from sqlalchemy import (
-    Column,
-    DateTime,
-    Float,
-    ForeignKey,
-    Integer,
-    LargeBinary,
-    String,
-    Text,
-    create_engine,
-    inspect,
-    text,
-)
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, create_engine
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 logger = logging.getLogger("flowmind")
@@ -50,9 +36,6 @@ if DATABASE_URL.startswith("postgres://"):
 elif DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = DATABASE_URL.replace("postgresql://", "postgresql+psycopg://", 1)
 
-# Course folders created the first time the app starts.
-DEFAULT_FOLDERS = ["SE", "ISL", "DSA"]
-
 
 def utc_now() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -62,73 +45,32 @@ class Base(DeclarativeBase):
     pass
 
 
-class Task(Base):
-    """
-    The `tasks` table. One row = one assignment.
+class StudyNote(Base):
+    """Study notes the AI made from one upload."""
 
-    FlowMind started as a task manager, so the table keeps its old name. The
-    course is stored in the old "department" column, so databases created
-    earlier keep working.
-    """
-
-    __tablename__ = "tasks"
+    __tablename__ = "study_notes"
 
     id = Column(Integer, primary_key=True, index=True)
-    title = Column(String(200), nullable=False)                     # e.g. "Lab report 2"
-    course = Column("department", String(100), nullable=False)      # e.g. "SE"
-    priority = Column(String(20), default="Medium")
-    status = Column(String(20), default="Pending")
-    hours = Column(Float, default=1, nullable=False, server_default="1")  # work time needed
-    due = Column(String(100), default="Not set")                    # deadline "YYYY-MM-DD"
-    created_at = Column(DateTime, default=utc_now)
-
-
-class Folder(Base):
-    """One course folder, e.g. "SE". Notes live inside folders."""
-
-    __tablename__ = "folders"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String(60), nullable=False, unique=True)
-    created_at = Column(DateTime, default=utc_now)
-
-
-class Note(Base):
-    """One note inside a folder: an uploaded PDF, a typed note, or an AI summary."""
-
-    __tablename__ = "notes"
-
-    id = Column(Integer, primary_key=True, index=True)
-    folder_id = Column(Integer, ForeignKey("folders.id", ondelete="CASCADE"), nullable=False, index=True)
+    course = Column(String(80), nullable=False, index=True)    # e.g. "SE"
     title = Column(String(200), nullable=False)
-    kind = Column(String(20), nullable=False)             # "pdf" | "text" | "summary"
-    content = Column(Text, nullable=False, default="")    # the text: typed, extracted from the PDF, or the summary
-    file_name = Column(String(255), nullable=True)        # original file name (uploads) or generated name
-    file_data = Column(LargeBinary, nullable=True)        # the PDF itself (uploads and summaries)
-    size_bytes = Column(Integer, nullable=False, default=0)
-    source_ids = Column(String(500), nullable=True)       # summaries: ids of the notes they were made from, "3,5"
+    source_name = Column(String(255), nullable=False)          # e.g. "Lecture 3.pptx"
+    source_kind = Column(String(20), nullable=False)           # "pptx" | "pdf" | "text" | "sample"
+    notes_json = Column(Text, nullable=False)                  # the notes: summary, sections, terms, tips
+    source_text = Column(Text, nullable=False, default="")     # text from the slides (for questions and search)
+    quiz_json = Column(Text, nullable=True)                    # the saved test questions, made on first test
     created_at = Column(DateTime, default=utc_now)
 
 
-def add_missing_columns(db_engine):
-    """
-    Databases created before the planner update have no `hours` column.
-    create_all() never changes an existing table, so add it here.
-    Existing rows get 1 hour.
-    """
-    columns = {column["name"] for column in inspect(db_engine).get_columns("tasks")}
-    if "hours" not in columns:
-        with db_engine.begin() as connection:
-            connection.execute(text("ALTER TABLE tasks ADD COLUMN hours FLOAT DEFAULT 1 NOT NULL"))
-        logger.info("Added the missing 'hours' column to the tasks table")
+class QuizAttempt(Base):
+    """One finished test."""
 
+    __tablename__ = "quiz_attempts"
 
-def create_default_folders(session_factory):
-    """The first time the app runs (no folders yet), create SE, ISL and DSA."""
-    with session_factory() as session:
-        if session.query(Folder).count() == 0:
-            session.add_all(Folder(name=name) for name in DEFAULT_FOLDERS)
-            session.commit()
+    id = Column(Integer, primary_key=True, index=True)
+    note_id = Column(Integer, ForeignKey("study_notes.id", ondelete="CASCADE"), nullable=False, index=True)
+    correct = Column(Integer, nullable=False)
+    total = Column(Integer, nullable=False)
+    created_at = Column(DateTime, default=utc_now)
 
 
 engine = None
@@ -138,7 +80,7 @@ _db_lock = Lock()
 
 
 def initialize_database() -> bool:
-    """Initialize once per running instance; report errors without crashing imports."""
+    """Connect once per running instance and create the tables if needed."""
     global engine, SessionLocal, db_error
 
     if SessionLocal is not None:
@@ -158,11 +100,8 @@ def initialize_database() -> bool:
             connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
             new_engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
             Base.metadata.create_all(bind=new_engine)
-            add_missing_columns(new_engine)
-            factory = sessionmaker(bind=new_engine)
-            create_default_folders(factory)
             engine = new_engine
-            SessionLocal = factory
+            SessionLocal = sessionmaker(bind=new_engine)
             db_error = None
             return True
         except Exception as error:
@@ -176,7 +115,7 @@ def initialize_database() -> bool:
 def get_db():
     """Give each request its own database session and always close it afterwards."""
     if not initialize_database():
-        raise HTTPException(status_code=503, detail="Database unavailable. Check backend runtime logs.")
+        raise HTTPException(status_code=503, detail="Database unavailable. Check the backend logs.")
 
     db = SessionLocal()
     try:
