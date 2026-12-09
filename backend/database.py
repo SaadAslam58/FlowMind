@@ -15,8 +15,10 @@ may still exist in a shared database; this version simply doesn't use them.
 
 import logging
 import os
+import re
 from datetime import datetime, timezone
 from threading import Lock
+from urllib.parse import quote, unquote
 
 from fastapi import HTTPException
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text, create_engine
@@ -24,7 +26,44 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 logger = logging.getLogger("flowmind")
 
-DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+def clean_database_url(raw: str) -> str:
+    """
+    Forgive the usual copy-paste mistakes in DATABASE_URL:
+      - spaces, line breaks or quotes around it, or "DATABASE_URL=" pasted into the value
+      - a "psql '...'" or "jdbc:" version of the string
+      - the password still in [brackets], or containing characters like @ / ? #
+        (they are encoded so the URL can be read)
+    """
+    url = raw.strip().strip("\"'").strip()
+    url = re.sub(r"^DATABASE_URL\s*=\s*", "", url, flags=re.IGNORECASE).strip("\"'").strip()
+    url = re.sub(r"^psql\s+", "", url).strip("\"'").strip()
+    url = re.sub(r"^jdbc:", "", url)
+    # A connection string never contains spaces: drop line breaks and invisible characters copied with it.
+    url = re.sub(r"[\s​‌‍﻿]+", "", url)
+
+    scheme, sep, rest = url.partition("://")
+    if sep and scheme.startswith("postgres") and "@" in rest:
+        credentials, _, address = rest.rpartition("@")      # the LAST @ separates password from host
+        user, colon, password = credentials.partition(":")
+        if colon:
+            if password.startswith("[") and password.endswith("]"):
+                password = password[1:-1]
+            credentials = f"{user}:{quote(unquote(password), safe='')}"
+        url = f"{scheme}://{credentials}@{address}"
+    return url
+
+
+def describe_url_problem(url: str) -> str:
+    """A hint about what is wrong with DATABASE_URL, without showing the password."""
+    if not re.match(r"^(postgres|postgresql)(\+\w+)?://", url):
+        return "DATABASE_URL must start with postgresql:// (copy the Session pooler string from Supabase)"
+    if "@" not in url:
+        return "DATABASE_URL has no user and password (expected postgresql://user:password@host:5432/postgres)"
+    return "DATABASE_URL could not be read"
+
+
+DATABASE_URL = clean_database_url(os.getenv("DATABASE_URL", ""))
 
 # Keep local development easy, but do not use temporary SQLite on Vercel.
 if not DATABASE_URL and not os.getenv("VERCEL"):
@@ -97,7 +136,11 @@ def initialize_database() -> bool:
 
         new_engine = None
         try:
-            connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
+            if DATABASE_URL.startswith("sqlite"):
+                connect_args = {"check_same_thread": False}
+            else:
+                # No prepared statements: works with Supabase's and Neon's connection poolers too.
+                connect_args = {"prepare_threshold": None}
             new_engine = create_engine(DATABASE_URL, connect_args=connect_args, pool_pre_ping=True)
             Base.metadata.create_all(bind=new_engine)
             engine = new_engine
@@ -105,7 +148,14 @@ def initialize_database() -> bool:
             db_error = None
             return True
         except Exception as error:
-            db_error = type(error).__name__
+            name = type(error).__name__
+            # A readable hint for the /health page. Never the URL itself: it contains the password.
+            if name == "ArgumentError":
+                db_error = f"{name}: {describe_url_problem(DATABASE_URL)}"
+            elif name == "OperationalError":
+                db_error = f"{name}: could not connect. Check the password, and use Supabase's Session pooler string"
+            else:
+                db_error = name
             logger.exception("FlowMind database initialization failed")
             if new_engine is not None:
                 new_engine.dispose()
