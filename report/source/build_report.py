@@ -46,24 +46,10 @@ rep.table(None, ["Student Name", "Student ID", "Signature", "Date"], [
 rep.tab_n.clear()
 doc.add_paragraph()
 rep.front_title("Acknowledgement")
-rep.para("We thank our instructor, Ateeque Rahman, for the guidance given in the Software Engineering course and for allowing "
-         "us to use modern tools, including AI assistants, while building and documenting this project. We also thank the "
-         "classmates who tried early versions of FlowMind and told us honestly what was confusing.", align="justify")
+rep.para('We thank our instructor, Ateeque Rahman, for the guidance given in the Software Engineering course and for allowing us to use modern tools, including AI assistants. We also thank the classmates who tried early versions of FlowMind and gave honest feedback.', align="justify")
 doc.add_paragraph()
 rep.front_title("Abstract")
-rep.para(
-    "University students receive most of their course material as lecture slides. Slides are short on explanation, and turning "
-    "them into revision notes by hand takes a long time, so many students only reread the slides before an exam, which is a weak "
-    "way to learn. FlowMind is a web application that takes a PowerPoint or PDF lecture, writes structured study notes from it "
-    "with a large language model, and then tests the student with multiple-choice questions on those notes. Wrong answers return "
-    "later in the same test, scores are stored, and a Progress page points the student to the notes they should revise next. "
-    "The project was managed with a lightweight Scrum process in Jira across four sprints, and the concept changed twice "
-    "after review: from a task-workflow manager, to a study planner, to the final slides-to-notes design. The system uses a "
-    "Next.js frontend and a FastAPI backend, stores data in PostgreSQL, and applies six data structures and algorithms from our "
-    "DSA course: a linked list, a stack, an inverted index, merge sort, a min-heap and a queue. We specified 15 functional and "
-    "8 non-functional requirements, designed the system with UML diagrams, and tested it with 15 automated API tests, a DSA "
-    "self-test and a manual walk-through of the deployed site; all of these passed. FlowMind is deployed on Vercel with a "
-    "Supabase database and is usable on phones and laptops.", align="justify")
+rep.para('Students get most course material as lecture slides, which are short on explanation. Turning them into notes by hand is slow, so many students just reread the slides before an exam. FlowMind is a web application that reads a PowerPoint or PDF lecture, writes structured study notes from it with a large language model, and tests the student with multiple-choice questions on those notes. Wrong answers come back later in the same test, scores are saved, and a Progress page shows which notes to revise next. The project was run with lightweight Scrum in Jira over four sprints, and the concept changed twice after review before reaching the final slides-to-notes design. It uses a Next.js frontend, a FastAPI backend and PostgreSQL, and applies six structures from our DSA course: a linked list, a stack, an inverted index, merge sort, a min-heap and a queue. We specified 15 functional and 8 non-functional requirements, modelled the system in UML, and tested it with 15 automated API tests, a DSA self-test and a manual run of the live site; all passed. FlowMind is deployed on Vercel with a Supabase database.', align="justify")
 rep.para("**Keywords:** study notes, large language models, Scrum, Jira, FastAPI, data structures")
 
 # =====================================================================================  TOC / LISTS
@@ -92,25 +78,9 @@ rep.tab_n.clear()
 rep.chapter_title("Chapter 1: Introduction",
                   "This chapter introduces the project, the problem it addresses, and its aim, objectives, scope and context.")
 rep.h2("1.1 Project Background")
-rep.para(
-    "In our courses almost every lecture ends with a slide deck being uploaded to the LMS. A typical deck has 20 to 40 slides of "
-    "short bullet points; the explanation that connects them was given verbally in class. When exams come, students either "
-    "rewrite the slides into notes, which is slow, or simply read the slides again. Research on learning shows that rereading "
-    "gives little long-term benefit, while practice testing (answering questions about the material) is one of the most "
-    "effective study techniques available to students [1], [2].", align="justify")
-rep.para(
-    "Large language models (LLMs) can now summarise and explain text well, and they are available to developers through APIs. "
-    "This makes it possible to build a tool that turns a student's own slides into notes and questions in a few seconds. The "
-    "project was also a joint assignment: it had to use data structures and algorithms from our DSA course and be managed with "
-    "proper software engineering practice, including Jira, in this course.", align="justify")
+rep.para("Most lectures in our courses end with a deck of 20 to 40 slides of short bullet points uploaded to the LMS; the explanation was given verbally in class. Before exams, students either rewrite the slides into notes, which is slow, or just reread them, which gives little long-term benefit, while practice testing is one of the most effective study techniques [1], [2]. Large language models (LLMs) can now summarise and explain text through an API, so a tool can turn a student's own slides into notes and questions in seconds. The project was also a joint assignment: it had to apply our DSA course and follow SE practice, including Jira.", align="justify")
 rep.h2("1.2 Problem Statement")
-rep.para(
-    "Students who study from lecture slides have no quick way to turn them into complete, readable notes, and no easy way to "
-    "test themselves on that specific material. General chatbots can help, but the student has to copy the text in, write good "
-    "prompts, and keep the results somewhere; nothing is organised by course, nothing remembers which topics the student got "
-    "wrong, and the answers can include facts that were never in the lecture. Flashcard apps support testing, but the student "
-    "has to write every card. As a result, revision is either slow or shallow, and students do not know which topics they are "
-    "weakest in until the exam.", align="justify")
+rep.para('Students who study from slides have no quick way to turn them into complete notes or to test themselves on that material. General chatbots need copying, prompting and saving by hand, organise nothing by course, remember no weak topics and may add facts that were never in the lecture. Flashcard apps support testing, but the student must write every card. Revision is therefore slow or shallow, and weak topics stay hidden until the exam.', align="justify")
 rep.h2("1.3 Aim of the Project")
 rep.para("To build a simple web application that turns a student's lecture slides into study notes, tests the student on "
          "those notes, and shows which notes need more revision.", align="justify")
@@ -128,8 +98,7 @@ rep.table("Project objectives", ["Objective ID", "Objective", "How achievement w
      "Jira backlog, sprints and board exist (Chapter 4); the site is live on Vercel."],
 ], [2.2, 8.0, 6.8])
 rep.h2("1.5 Project Scope")
-rep.para("FlowMind is a single-user study tool for university students. It covers the path from a lecture file to notes, "
-         "tests and progress. The table below lists what is included and what was deliberately left out.", align="justify")
+rep.para('FlowMind is a single-user study tool for university students, covering the path from a lecture file to notes, tests and progress.', align="justify")
 rep.table("Project scope", ["In Scope", "Out of Scope"], [
     ["Upload .pptx (read in the browser) or .pdf (up to 4 MB), or paste text", "Scanned PDFs and images (no OCR)"],
     ["AI-written notes saved by course", "Editing the generated notes by hand"],
@@ -168,23 +137,14 @@ rep.table("Project terms", ["Term", "Meaning in this project"], [
     ["Guardrail", "A check that runs before the AI answers, rejecting empty or abusive input."],
 ], [4, 13])
 rep.h2("1.9 Report Organization")
-rep.para("Chapter 2 documents the requirements (SRS). Chapter 3 explains the development process model. Chapter 4 shows how "
-         "the project was planned and tracked in Jira, with the Gantt chart. Chapter 5 presents the design (SDS) and UML "
-         "diagrams. Chapter 6 covers testing, results and defects. Chapter 7 concludes and lists future work. References and "
-         "appendices with extra evidence follow.", align="justify")
+rep.para('Chapter 2 gives the requirements (SRS), Chapter 3 the process model, Chapter 4 the Jira planning and Gantt chart, Chapter 5 the design (SDS) with UML, Chapter 6 the testing and Chapter 7 the conclusion, followed by references and appendices.', align="justify")
 
 # =====================================================================================  CHAPTER 2
 rep.chapter_title("Chapter 2: Software Requirements Specification (SRS)",
                   "This chapter documents the requirements process, from identifying stakeholders through elicitation, "
                   "analysis, specification, prioritisation and validation.")
 rep.h2("2.1 Requirements Engineering Overview")
-rep.para(
-    "Requirements were gathered and refined by the two group members during the project, with the course instructor's "
-    "assignment brief as the main external source. We did not do it in one pass. The first backlog (13 November 2026) described "
-    "a task-workflow manager. After building it, we reviewed it against the original goal and found that it showed algorithms "
-    "but solved no real problem for students. A second version, a study planner, was prototyped on 5–7 December and reviewed "
-    "again; it was too broad for the remaining time. The final requirement set, documented here, was agreed on 8 December. Each "
-    "change went through the backlog in Jira (Section 2.12).", align="justify")
+rep.para("The two group members gathered and refined the requirements, with the instructor's assignment brief as the main external source. It took three passes. The first backlog (13 November 2026) described a task-workflow manager that showed algorithms but solved no real student problem; a study planner prototyped on 5–7 December was too broad for the time left; the final set below was agreed on 8 December. Every change went through the Jira backlog (Section 2.12).", align="justify")
 rep.h2("2.2 Stakeholder Identification and Analysis")
 rep.para("Stakeholders were identified by asking who uses the system, who judges it, and which outside parties it depends on.", align="justify")
 rep.table("Stakeholder analysis", ["Stakeholder ID", "Stakeholder", "Responsibilities / Interests", "Influence"], [
@@ -205,14 +165,7 @@ rep.table("Elicitation activities", ["Method", "Participants / Source", "Date", 
     ["Prototype review of v3", "Group, local and deployed build", "8–9 Dec 2026", "Score shown as 87% and 88% in two places; agreed rounding rule (FR-13)."],
 ], [3.4, 3.8, 2.4, 7.4])
 rep.h2("2.4 Requirements Analysis")
-rep.para(
-    "Raw needs were written as short user stories and grouped into four areas that later became the four tabs: Create, Notes, "
-    "Test and Progress. For each story we asked whether it could be tested, whether it fit the free hosting limits, and whether "
-    "it made sense to use a particular data structure. Two conflicts came up. First, students want to upload any slide deck, "
-    "but Vercel rejects large request bodies; we resolved this by reading PowerPoint files in the browser and only sending "
-    "text, and by limiting PDFs to 4 MB. Second, an AI tutor is useful but may invent facts; we restricted it to the content of "
-    "the note and added an input guardrail. Features that did not support the core flow (calendars, accounts, sharing) were "
-    "moved out of scope.", align="justify")
+rep.para("Raw needs were written as user stories and grouped into four areas that became the tabs Create, Notes, Test and Progress. Each story was checked for testability, fit with the free hosting limits and a sensible data structure. Two conflicts were resolved: large uploads exceed Vercel's request limit, so PowerPoint files are read in the browser and PDFs are capped at 4 MB; and an AI tutor may invent facts, so it is limited to the note's content behind an input guardrail. Calendars, accounts and sharing were moved out of scope.", align="justify")
 rep.h2("2.5 Functional Requirements")
 FR = [
     ["FR-01", "The system shall accept a .pptx file of any size (text read in the browser), a .pdf up to 4 MB, or pasted text.", "H", "ST-01", "PDF over 4 MB is refused with a clear message (TC-12)."],
@@ -289,8 +242,7 @@ for name, actor, pre, trig, flow, alt, post in UC:
         ["Main Success Flow", "\n".join(f"{i}. {s}" for i, s in enumerate(flow, 1))],
         ["Alternative / Exception Flows", alt], ["Postconditions", post]], [4.2, 12.8])
 rep.h2("2.9 Requirements Prioritization")
-rep.para("We used MoSCoW. 'Must' items form the core loop of create, read, test and track; without any of them the aim is not "
-         "met. 'Should' items make the tool pleasant and show DSA use but are not on the critical path.", align="justify")
+rep.para("We used MoSCoW. 'Must' items form the core loop of create, read, test and track; 'Should' items improve the tool and show DSA use but are not on the critical path.", align="justify")
 rep.table("MoSCoW prioritisation", ["Requirement ID", "Priority (Must/Should/Could/Won't)", "Reason"], [
     ["FR-01, FR-02, FR-03", "Must", "No notes, no product."],
     ["FR-11, FR-12, FR-13", "Must", "Practice testing is the main learning benefit."],
@@ -337,29 +289,16 @@ rep.table("Requirements reviews", ["Review Date", "Participants", "Issue / Feedb
     ["9 Dec 2026", "Project group", "Deployment needs secrets kept off the client.", "NFR-02 added; keys only in Vercel server variables.", "Closed"],
 ], [2.2, 2.4, 5.0, 5.4, 2.0])
 rep.h2("2.12 Requirements Change Management")
-rep.para(
-    "Any group member could propose a change. A proposal was discussed in the group, then recorded in Jira: an accepted change "
-    "became a new feature or task (or edited an existing one), and work that was dropped stayed in Jira with its final status, "
-    "so the history is visible. The biggest change, the move to the slides-to-notes concept, is recorded as epic SCRUM-19, with "
-    "the superseded study planner kept as SCRUM-22. Code changes went through pull requests on GitHub, which linked the "
-    "requirement change to the commit that implemented it.", align="justify")
+rep.para('Any member could propose a change. After group discussion it was recorded in Jira as a new or edited item, and dropped work kept its final status so the history stays visible. The move to slides-to-notes is epic SCRUM-19, with the superseded study planner kept as SCRUM-22. Code changes went through GitHub pull requests linked to the change.', align="justify")
 rep.h2("2.13 SRS Summary")
-rep.para("The agreed baseline contains 15 functional and 8 non-functional requirements, 5 business rules and 3 detailed use "
-         "cases. All 'Must' and 'Should' requirements are implemented. Open issues: there are no user accounts, so all "
-         "visitors share one workspace, and the undo stack lives in server memory, so it is lost when the server restarts. "
-         "Both are listed as limitations in Chapter 7.", align="justify")
+rep.para("The baseline has 15 functional and 8 non-functional requirements, 5 business rules and 3 detailed use cases, and all 'Must' and 'Should' items are implemented. Two issues remain open: all visitors share one workspace, and the undo stack is lost when the server restarts (Chapter 7).", align="justify")
 
 # =====================================================================================  CHAPTER 3
 rep.chapter_title("Chapter 3: Software Development Process Model")
 rep.h2("3.1 Overview of Development Approach")
-rep.para("We built FlowMind iteratively. Each iteration produced a working, deployed version that we could review, and the "
-         "review decided what the next iteration would change. This suited a project whose requirements were not clear at "
-         "the start and did in fact change twice.", align="justify")
+rep.para('FlowMind was built iteratively: each iteration produced a deployed version, and its review decided the next change. This suited requirements that were unclear at the start and changed twice.', align="justify")
 rep.h2("3.2 Selected Process Model")
-rep.para("We followed a lightweight form of **Scrum**, an agile framework in which work is done in short, fixed-length "
-         "iterations called sprints, from an ordered product backlog, with a review at the end of each sprint [3]. We used "
-         "Scrum's artefacts (product backlog, sprint backlog, increment) and events (sprint planning and sprint review). We "
-         "did not hold daily stand-ups; as a two-person team we coordinated through messages and the Jira board instead.", align="justify")
+rep.para('We used a lightweight form of **Scrum**, in which work is done in short fixed-length sprints from an ordered product backlog, with a review at the end of each [3]. We used its artefacts (product backlog, sprint backlog, increment) and its planning and review events, but held no daily stand-ups; as a two-person team we coordinated through messages and the Jira board.', align="justify")
 rep.h2("3.3 Justification for Model Selection")
 rep.bullets([
     "**Changing requirements:** we did not know the final product at the start. Scrum expects change between sprints, whereas Waterfall would have locked us into the first idea.",
@@ -370,12 +309,7 @@ rep.bullets([
 ])
 rep.h2("3.4 Phases / Workflow")
 rep.figure(D + "fig3_1_process.png", "Development process used in each sprint")
-rep.para(
-    "Figure 3.1 shows one sprint. Items are taken from the product backlog during sprint planning and given dates and a goal. "
-    "Each item is built on a branch and committed to GitHub, then tested: the DSA self-test, the API tests and a run through "
-    "the site in a browser. A failing test sends the item back to build. Finished work is reviewed by the group and merged "
-    "through a pull request; Vercel deploys the main branch automatically. Feedback from the review goes back into the "
-    "backlog, which is how the concept changes of Section 2.12 entered the plan.", align="justify")
+rep.para('Figure 3.1 shows one sprint. Backlog items get dates and a goal at planning, are built on a branch, then tested (DSA self-test, API tests, browser run); a failure sends the item back to build. Reviewed work is merged by pull request and Vercel deploys the main branch automatically. Review feedback returns to the backlog, which is how the concept changes of Section 2.12 entered the plan.', align="justify")
 rep.h2("3.5 Roles and Responsibilities")
 rep.para("We did not appoint a separate Product Owner or Scrum Master. The table shows the roles each member actually took.", align="justify")
 rep.table("Roles and responsibilities", ["Role", "Assigned Member", "Responsibilities"], [
@@ -394,18 +328,12 @@ rep.table("Deliverables by sprint", ["Phase / Sprint", "Activities", "Deliverabl
     ["Sprint 3 (30 Nov–11 Dec)", "UI simplification, concept change, v3 build, testing, deployment, report", "SCRUM-19 epic, SCRUM-20 to SCRUM-34; live v3; this report"],
 ], [3.6, 6.4, 7.0])
 rep.h2("3.7 Process Model Summary")
-rep.para("Scrum gave us a fixed rhythm of plan, build, review, and the reviews were where the important decisions were made. "
-         "Our use of it was imperfect: sprint dates in Jira overlap and statuses were not always moved on time, which we "
-         "discuss in Chapter 4. Even so, the iterative approach is the reason the final product is focused on a real student "
-         "problem rather than on the first idea we had.", align="justify")
+rep.para('Scrum gave a fixed rhythm of plan, build and review, and the reviews were where the key decisions were made. Our use was imperfect, with overlapping sprint dates and late status updates (Chapter 4), but iteration is why the final product targets a real student problem rather than our first idea.', align="justify")
 
 # =====================================================================================  CHAPTER 4
 rep.chapter_title("Chapter 4: Software Project Management using Jira")
 rep.h2("4.1 Project Planning Overview")
-rep.para("Work was broken down into Jira work items of three types: Epic (a large goal), Feature (a user-facing story) and "
-         "Task (technical or documentation work). Each item has a priority, a story-point estimate, a start date and a due "
-         "date, and belongs to a sprint. Progress was followed on the board and the project summary, and the overall schedule "
-         "is shown as a Gantt chart in Section 4.7.", align="justify")
+rep.para('Work was split into Jira items of three types: Epic (a large goal), Feature (a user story) and Task (technical or documentation work), each with a priority, story points, start and due dates and a sprint. Progress was followed on the board and the project summary; the schedule is the Gantt chart in Section 4.7.', align="justify")
 rep.h2("4.2 Jira Project Setup")
 rep.para("The project is called **FlowMind — Smart Workflow System** (key SCRUM) on the site flow-mind-se.atlassian.net. It "
          "is a team-managed Scrum software project with the statuses Idea, To Do, In Progress, In Review and Done. Both group "
@@ -446,32 +374,17 @@ rep.figure(J + "jira_sprint3.png", "Sprint 3 in the Jira backlog with its dates,
 rep.para("Figure 4.2 shows Sprint 3, the only open sprint, with its dates, goal, the first of its 20 work items and their "
          "statuses, due dates, estimates and assignees. The full list of v3 items is in Figure C.2.", align="justify")
 rep.h2("4.5 Task Assignment and Scrum Board")
-rep.para("Each item was assigned to the member who did the work: v1 items to Muhammad Areeb Khan, v3 items to Saad Aslam. "
-         "Items moved through To Do, In Progress, In Review and Done. In Review meant the code was pushed and waiting for the "
-         "other member to check it.", align="justify")
+rep.para("Items were assigned to the member who did the work (v1 to Muhammad Areeb Khan, v3 to Saad Aslam) and moved through To Do, In Progress, In Review (code pushed, waiting for the other member's check) and Done.", align="justify")
 rep.figure(J + "jira_board.png", "Jira Scrum board for Sprint 3", 17)
 rep.para("Figure 4.3 shows the board for Sprint 3, the only sprint still open, on 10 December 2026: nothing in To Do or "
          "In Review, two items in progress (the final demo and this report) and 18 items done.", align="justify")
 rep.h2("4.6 Sprint Progress Tracking and Review")
-rep.para("Progress was checked on the board and in the project summary, and each sprint ended with a review of the deployed "
-         "version. Blocked work was raised in our group chat; the main blocker was the production database error on 9 "
-         "December, which we tracked as SCRUM-33 until it was fixed. Being honest about our records: the v1 items stayed "
-         "in In Review long after their code was merged, Sprint 2 was never formally started, and the v3 items were entered "
-         "into Jira on 10 December from the commit history rather than on the days the work was done (their start and due "
-         "dates match the real commit dates). On 10 December we checked every open v1 item against the code, added a comment "
-         "to each naming the file that implements it, and moved it to Done. The same day we closed Sprints 0, 1 and 2; Sprint 2 "
-         "had never been started, so it was started and closed at once. Two empty placeholder items made when the project was "
-         "created went back to the backlog.", align="justify")
+rep.para('Progress was checked on the board and project summary, and each sprint ended with a review of the deployed version. Blockers were raised in our group chat; the main one, the production database error of 9 December, was tracked as SCRUM-33 until fixed. Our records lagged behind the work: v1 items stayed In Review after merging, Sprint 2 was never started, and v3 items were entered on 10 December from the commit history (with the real commit dates). On 10 December we checked each open v1 item against the code, commented the file that implements it and moved it to Done, closed Sprints 0–2 (starting Sprint 2 first), and returned two empty placeholder items to the backlog.', align="justify")
 rep.figure(J + "jira_status.png", "Status overview from the Jira project summary", 14)
-rep.para("Figure 4.4 shows the status of all 33 work items: 27 done, 3 in progress (the v3 epic, the demo and this report) "
-         "and 3 in review (the unused placeholder items). Because sprints were not closed on time, Jira's sprint burndown "
-         "and velocity reports have no useful data, so the status overview is the most accurate progress report we have.", align="justify")
+rep.para("Figure 4.4 shows all 33 work items: 27 done, 3 in progress (the v3 epic, the demo and this report) and 3 in review (the unused placeholder items). Because sprints were not closed on time, Jira's burndown and velocity reports hold no useful data, so this overview is our most accurate progress report.", align="justify")
 rep.h2("4.7 Gantt Chart and Project Schedule")
 rep.figure(D + "fig4_5_gantt.png", "Project Gantt chart, 13 November to 12 December 2026", 17)
-rep.para("The Gantt chart (Figure 4.5) is built from the Jira dates and the Git commit history. Planning ran first, then the "
-         "v1 build and its deployment. T-05 (grey) is the study planner that was replaced. From 7 December the tasks overlap "
-         "heavily because requirements, build and testing of v3 happened within three days. The milestones mark the first "
-         "commit, the two deployments and the report.", align="justify")
+rep.para('The Gantt chart (Figure 4.5) is built from the Jira dates and the Git history. Planning came first, then the v1 build and deployment; T-05 (grey) is the replaced study planner. From 7 December the tasks overlap because v3 requirements, build and testing took three days. Milestones mark the first commit, both deployments and the report.', align="justify")
 rep.table("Schedule", ["Task ID", "Activity", "Start Date", "End Date", "Duration", "Dependency", "Owner"], [
     ["T-01", "Concept, Jira setup and backlog (v1)", "13 Nov", "23 Nov", "11 days", "None", "M. Areeb Khan"],
     ["T-02", "Build v1 task-workflow app", "24 Nov", "30 Nov", "7 days", "T-01", "M. Areeb Khan"],
@@ -502,71 +415,32 @@ rep.table("Risks", ["Risk", "Likelihood", "Impact", "Mitigation / Response", "Ow
     ["Team member unavailable", "Medium", "Medium", "Work tracked in Jira and GitHub so the other member can continue.", "Both"],
 ], [3.6, 1.8, 1.5, 7.6, 2.5], size=8)
 rep.h2("4.10 Project Management Summary")
-rep.para("Jira kept the backlog, sprints and ownership in one place, and the board made it obvious what was waiting for "
-         "review. The Gantt chart shows how the schedule compressed after the concept change. The main lesson is that our "
-         "Jira records lagged behind the real work at times; closing items and sprints as soon as work is merged would make "
-         "Jira's own reports usable next time.", align="justify")
+rep.para("Jira kept the backlog, sprints and ownership in one place, and the Gantt chart shows how the schedule compressed after the concept change. The main lesson is that closing items and sprints as soon as work is merged would make Jira's own reports usable next time.", align="justify")
 
 # =====================================================================================  CHAPTER 5
 rep.chapter_title("Chapter 5: Software Design Specification (SDS)")
 rep.h2("5.1 Design Overview")
-rep.para(
-    "The design separates a thin client from a stateless API. The browser handles the interface, reads PowerPoint files and "
-    "runs the test queue; the backend handles AI calls, storage, PDF export and the server-side data structures. Three "
-    "decisions shaped the design: (1) all AI output must match fixed Pydantic schemas, so the rest of the code can trust its "
-    "shape; (2) each data structure lives in one module with its own self-test; and (3) configuration comes only from "
-    "environment variables, so the same code runs locally on SQLite and in production on PostgreSQL.", align="justify")
+rep.para('The design separates a thin client from a stateless API. The browser handles the interface, reads PowerPoint files and runs the test queue; the backend handles AI calls, storage, PDF export and the server-side data structures. Three decisions shaped it: AI output must match fixed Pydantic schemas; each data structure sits in one module with its own self-test; and configuration comes only from environment variables, so the same code runs on SQLite locally and PostgreSQL in production.', align="justify")
 rep.h2("5.2 System Architecture")
 rep.figure(D + "fig5_1_architecture.png", "FlowMind system architecture")
-rep.para(
-    "FlowMind is a three-tier web application (Figure 5.1). The presentation layer is a Next.js 16 / React 19 app with four "
-    "pages. Its client logic calls the backend through a small fetch wrapper (api.ts) using REST and JSON over HTTPS. The "
-    "application layer is a FastAPI app: main.py defines the routes and calls the DSA engine, the AI jobs (OpenAI Agents SDK "
-    "with structured output, an input guardrail and a rate-limit retry), the document helpers (pypdf to read PDFs, fpdf2 to "
-    "write them) and the data-access layer (SQLAlchemy). The data layer is PostgreSQL on Supabase in production and a SQLite "
-    "file during development. GitHub holds the code; a push to the main branch makes Vercel rebuild both projects.", align="justify")
+rep.para('FlowMind is a three-tier web application (Figure 5.1). The presentation layer is a Next.js 16 / React 19 app with four pages that calls the backend through a fetch wrapper (api.ts) using REST and JSON over HTTPS. The application layer is a FastAPI app whose routes (main.py) use the DSA engine, the AI jobs (OpenAI Agents SDK with structured output, an input guardrail and a rate-limit retry), document helpers (pypdf, fpdf2) and SQLAlchemy data access. The data layer is Supabase PostgreSQL in production and SQLite in development. A push to main on GitHub makes Vercel rebuild both projects.', align="justify")
 rep.h2("5.3 Database Design")
 rep.figure(D + "fig5_2_erd.png", "Entity relationship diagram", 14)
-rep.para(
-    "The data model has two tables (Figure 5.2). study_notes stores each note. The generated notes and the saved test are "
-    "stored as JSON text (notes_json, quiz_json) because they are always read and written as a whole, and their inner "
-    "structure is enforced by the Pydantic models rather than by columns. source_text keeps the original slide text for "
-    "search and for the AI tutor. quiz_attempts stores one row per finished test, linked to its note with a foreign key and "
-    "ON DELETE CASCADE. Scores are computed from correct and total rather than stored, so the rounding rule lives in one place.", align="justify")
+rep.para('The data model has two tables (Figure 5.2). study_notes stores each note; the generated notes and the saved test are JSON text (notes_json, quiz_json) because they are always read and written whole, with their structure enforced by Pydantic. source_text keeps the slide text for search and the AI tutor. quiz_attempts stores one row per finished test, linked to its note by a foreign key with ON DELETE CASCADE. Scores are computed from correct and total, so the rounding rule lives in one place.', align="justify")
 rep.h2("5.4 UML Diagrams")
-rep.para("All diagrams were drawn in draw.io using the notation from the course notes on analysis modeling: actors outside a "
-         "system boundary for use cases, name : Class objects with lifelines and activation bars for sequence diagrams, "
-         "start and end dots with guarded decisions for activity diagrams, and three-part class boxes with visibility and "
-         "multiplicities. The flow-oriented models (data flow diagrams, Level 0 and Level 1) and CRC cards are in Appendix B. "
-         "The editable .drawio files are submitted with this report.", align="justify")
+rep.para('All diagrams were drawn in draw.io using the notation from the course notes. The data flow diagrams (Levels 0 and 1) and CRC cards are in Appendix B, and the editable .drawio files are submitted with this report.', align="justify")
 rep.h3("5.4.1 Use Case Diagram")
 rep.figure(D + "fig5_3_usecase.png", "Use case diagram", 14.5)
-rep.para("The Student is the only human actor; the OpenAI service is a secondary actor used by the three AI use cases. "
-         "'Create study notes from slides' includes text extraction and AI generation. Downloading a PDF and asking the AI "
-         "extend 'Read a note', Undo extends 'Delete a note', and the retry of wrong answers extends 'Take a test', which "
-         "always includes generating (or loading) its questions.", align="justify")
+rep.para("The Student is the only human actor; the OpenAI service is a secondary actor in the three AI use cases. 'Create study notes from slides' includes text extraction and AI generation. Download PDF and Ask AI extend 'Read a note', Undo extends 'Delete a note', and the retry of wrong answers extends 'Take a test', which includes generating or loading its questions.", align="justify")
 rep.h3("5.4.2 Class Diagram")
 rep.figure(D + "fig5_4_class.png", "Class diagram")
-rep.para("Blue classes are database entities, green ones are the DSA structures written by us, yellow ones are the AI output "
-         "schemas and orange is the AI module, marked «control» because it coordinates the work. Each class has three parts "
-         "(name, attributes, operations), with + for public and - for private members, and every link shows its multiplicity "
-         "at both ends. Filled diamonds are composition: a part cannot exist without its whole. ActivityLog is a singly linked list of ActivityNode objects with a tail "
-         "pointer, so appending is O(1). UndoStack is a linked stack that keeps at most 20 items. InvertedIndex maps each word to the "
-         "notes that contain it and how often. merge_sort and revise_next are functions in the algorithms module; revise_next "
-         "uses Python's heapq min-heap. The Queue<T> class in the frontend holds Question objects during a test.", align="justify")
+rep.para('Blue classes are database entities, green are our DSA structures, yellow are the AI output schemas and orange is the AI module («control»). Each class has three compartments with + public and - private members, links show multiplicity at both ends, and filled diamonds mark composition. ActivityLog is a singly linked list with a tail pointer (O(1) append), UndoStack is a linked stack of at most 20 items, and InvertedIndex maps each word to the notes containing it and how often. merge_sort and revise_next (a heapq min-heap) are functions in the algorithms module, and the frontend Queue<T> holds Question objects during a test.', align="justify")
 rep.h3("5.4.3 Sequence Diagram")
 rep.figure(D + "fig5_5_sequence.png", "Sequence diagram – create study notes from a PowerPoint file")
-rep.para("Figure 5.5 follows UC-01. The Student actor starts it, and each object is written as name : Class with a dashed "
-         "lifeline and an activation bar while it is working. Messages are numbered (1, 1.1, 1.2, 1.2.1) to show which call "
-         "happens inside which, and dashed arrows are returns. The PowerPoint file never leaves the browser (1.1); only its "
-         "text is posted to /notes/generate (1.2). The alt frame has two parts: if the AI is set up and the call succeeds, the "
-         "notes are saved and returned; [else] the backend returns 503 (no key) or 502 (AI error) and nothing is saved.", align="justify")
+rep.para('Figure 5.5 follows UC-01. Objects are written name : Class with dashed lifelines and activation bars; messages are numbered (1, 1.1, 1.2.1) to show nesting, and dashed arrows are returns. The PowerPoint file stays in the browser (1.1) and only its text is posted to /notes/generate (1.2). In the alt frame, a successful AI call saves and returns the notes; [else] the backend returns 503 (no key) or 502 (AI error) and saves nothing.', align="justify")
 rep.h3("5.4.4 Activity Diagram")
 rep.figure(D + "fig5_6_activity.png", "Activity (swimlane) diagram – take a test", 13)
-rep.para("Figure 5.6 is an activity diagram drawn with swimlanes, one column for each party in UC-02, so it shows both "
-         "the order of steps and who does each one; arrows that cross a lane line are hand-offs. The decision 'Quiz saved for note?' avoids paying for a new AI call on "
-         "every attempt. The loop between 'Dequeue next question' and 'Queue empty?' is the retry queue: a wrong answer is "
-         "enqueued again, so the test only ends when every question has been answered correctly once.", align="justify")
+rep.para("Figure 5.6 uses one swimlane per party in UC-02, so it shows both the order of steps and who does each. The decision 'Quiz saved for note?' avoids a new AI call on every attempt. The loop through 'Queue empty?' is the retry queue: a wrong answer is enqueued again, so the test ends only when every question has been answered correctly once.", align="justify")
 rep.h3("5.4.5 State Machine Diagram")
 rep.figure(D + "fig5_7_state.png", "State machine diagram – StudyNote")
 rep.para("A note is Generating while the AI works; if that fails, no note exists. It becomes Saved, then Quiz ready after the "
@@ -579,26 +453,18 @@ rep.para("The frontend components depend on the API client, which requires the R
          "components; only AI jobs and data access talk to external systems.", align="justify")
 rep.h3("5.4.7 Deployment Diagram")
 rep.figure(D + "fig5_9_deployment.png", "Deployment diagram")
-rep.para("The browser downloads the client bundle from the Vercel 'frontend' project and calls the Vercel 'backend' project "
-         "directly. The backend runs as a Python serverless function and holds all secrets as environment variables. It "
-         "connects to Supabase PostgreSQL over TLS through the connection pooler, and to OpenAI over HTTPS. Pushing to main on "
-         "GitHub triggers a build of both projects.", align="justify")
+rep.para("The browser loads the client from the Vercel 'frontend' project and calls the Vercel 'backend' project, a Python serverless function that holds all secrets as environment variables. The backend reaches Supabase PostgreSQL over TLS through the connection pooler and OpenAI over HTTPS. A push to main on GitHub rebuilds both projects.", align="justify")
 rep.h2("5.5 User Interface Design / Wireframes")
-rep.para("The interface uses a warm paper-like palette, one accent colour and numbered tabs (1 Create, 2 Notes, 3 Test, "
-         "4 Progress) so the order of use is obvious. Each DSA feature is labelled in the UI with a small tag, as the DSA course "
-         "asked. The screens below are from the live site.", align="justify")
+rep.para('The interface uses a warm paper-like palette, one accent colour and numbered tabs (1 Create, 2 Notes, 3 Test, 4 Progress) so the order of use is obvious; each DSA feature carries a small tag. The screens are from the live site.', align="justify")
 rep.figure(S + "app_create.png", "Create screen – upload slides and choose a course", 13)
-rep.para("The Create screen (Figure 5.10) takes a file or pasted text, a course and an optional title. The yellow card "
-         "explains the four steps for first-time users.", align="justify")
+rep.para('The Create screen (Figure 5.10) takes a file or pasted text, a course and an optional title; the yellow card explains the four steps.', align="justify")
 rep.figure(S + "app_notes.png", "Notes screen – search, sort and course filter", 13)
 rep.para("The Notes screen (Figure 5.11) has the full-text search (inverted index), the sort menu (merge sort) and course "
          "chips with counts. Each card shows the course, best score and source file.", align="justify")
 rep.figure(S + "app_reader.png", "Note reader with PDF, delete and test actions", 13)
-rep.para("The note reader (Figure 5.12) shows the summary first, then numbered sections, flip-card key terms and exam tips. "
-         "From here the student can download a PDF, delete (with Undo) or start a test.", align="justify")
+rep.para('The note reader (Figure 5.12) shows the summary, numbered sections, flip-card key terms and exam tips, with buttons to download a PDF, delete (with Undo) or start a test.', align="justify")
 rep.figure(S + "app_test_wrong.png", "Test screen after a wrong answer", 13)
-rep.para("In a test (Figure 5.13) the student sees at once which answer was right and why, and is told the question will come "
-         "back. The queue counter at the top right shows how many questions are left.", align="justify")
+rep.para('During a test (Figure 5.13) the student sees at once which answer was right and why, and that the question will come back; the counter shows how many questions remain.', align="justify")
 rep.figure(S + "app_progress.png", "Progress screen", 13)
 rep.para("The Progress screen (Figure 5.14) shows totals, the revise-next list from the min-heap, recent tests and the "
          "activity log from the linked list.", align="justify")
@@ -613,16 +479,12 @@ rep.table("Design decisions", ["Decision", "Alternatives considered", "Reason"],
     ["FastAPI + Next.js on Vercel", "Django monolith; Flask", "Typed API with automatic validation; free hosting for both parts."],
 ], [4.4, 4.6, 8.0], size=8)
 rep.h2("5.7 SDS Summary")
-rep.para("The design meets the functional requirements through four pages backed by a small REST API, and the non-functional "
-         "ones through schema-checked AI output, server-only secrets, environment-based configuration and clear error codes. "
-         "Every UML diagram matches the implemented code and the requirements in Chapter 2.", align="justify")
+rep.para('Four pages on a small REST API meet the functional requirements; schema-checked AI output, server-only secrets, environment-based configuration and clear error codes meet the non-functional ones. Every UML diagram matches the code and Chapter 2.', align="justify")
 
 # =====================================================================================  CHAPTER 6
 rep.chapter_title("Chapter 6: Software Testing")
 rep.h2("6.1 Testing Objectives")
-rep.para("Testing aimed to show that every 'Must' and 'Should' requirement works, that bad input is rejected safely, that "
-         "the data structures behave correctly, and that the deployed site works end to end. The main quality risks were wrong "
-         "scores, lost notes, secrets reaching the browser and the app failing when the AI is unavailable.", align="justify")
+rep.para("Testing aimed to show that every 'Must' and 'Should' requirement works, bad input is rejected safely, the data structures are correct and the deployed site works end to end. The main risks were wrong scores, lost notes, exposed secrets and failure when the AI is unavailable.", align="justify")
 rep.h2("6.2 Testing Strategy and Levels")
 rep.table("Testing levels", ["Testing Level / Type", "Purpose", "Performed? / Evidence"], [
     ["Unit testing", "Check each data structure and algorithm in isolation", "Yes – DSA self-test in algorithms.py (Figure E.2)"],
@@ -677,11 +539,7 @@ rep.h2("6.6 Test Execution and Results")
 rep.table("Test execution summary", ["Metric", "Count"], [
     ["Total test cases", "19"], ["Passed", "19"], ["Failed", "0"], ["Blocked / Not Run", "0"]], [8, 4])
 rep.figure(E + "api_test_run.png", "Output of the automated API test run on 10 December 2026", 17)
-rep.para("Figure 6.1 is the console output of the final run of the integration tests (TC-01 to TC-15). The first run that "
-         "day had two failures caused by mistakes in our test script, not in FlowMind: the generate request was missing "
-         "the source_kind field, and the CORS test used an origin that is only allowed through an environment variable on "
-         "Vercel. Both tests were corrected and rerun. TC-16 to TC-18 were done by hand on the live site (Figures 5.13 and "
-         "5.14), and TC-19 is shown in Figure E.2.", align="justify")
+rep.para('Figure 6.1 is the final run of the integration tests (TC-01 to TC-15). The first run that day had two failures caused by our test script, not FlowMind: a missing source_kind field and a CORS origin that is only allowed through a Vercel environment variable. Both were corrected and rerun. TC-16 to TC-18 were done by hand on the live site (Figures 5.13 and 5.14), and TC-19 is in Figure E.2.', align="justify")
 rep.h2("6.7 Defect / Bug Reports")
 rep.table("Defects", ["Bug ID", "Description", "Severity", "Steps to Reproduce", "Status / Resolution"], [
     ["BUG-01", "Same test shown as 87% on one screen and 88% on another", "Medium", "Score 7 of 8, compare results page and note card", "Fixed (SCRUM-31): one percent() helper, float division in SQL"],
@@ -692,10 +550,7 @@ rep.table("Defects", ["Bug ID", "Description", "Severity", "Steps to Reproduce",
     ["BUG-06", "v1 API blocked by CORS in production", "High", "Open the v1 site on Vercel", "Fixed by M. Areeb Khan (commit 0033bde, 2 Dec)"],
 ], [1.5, 4.4, 1.6, 4.4, 5.1], size=8)
 rep.h2("6.8 Requirement-to-Test Coverage")
-rep.para("Every 'Must' requirement (FR-01–03, FR-11–14, NFR-02, NFR-05) has at least one passing test case (see the RTM in "
-         "Table 2.9). FR-04, FR-07, FR-09 and FR-15 were checked by hand only, because they are about display, and FR-09 "
-         "depends on live AI output. NFR-03 (layout at three widths) was checked by hand during development. NFR-08 was "
-         "reviewed in code but cannot be proven by a test, since AI output varies.", align="justify")
+rep.para("Every 'Must' requirement (FR-01–03, FR-11–14, NFR-02, NFR-05) has at least one passing test (RTM, Table 2.9). FR-04, FR-07, FR-09, FR-15 and NFR-03 were checked by hand because they concern display or live AI output. NFR-08 was reviewed in code, since AI output varies.", align="justify")
 rep.h2("6.9 Testing Limitations")
 rep.bullets([
     "Automated tests run with the AI switched off, so the quality of generated notes and questions is only judged by reading them.",
@@ -705,17 +560,12 @@ rep.bullets([
     "Security testing was limited to CORS and code review.",
 ])
 rep.h2("6.10 Testing Summary")
-rep.para("All 19 test cases passed in the final run, and the six defects found during development are fixed. The tests "
-         "show that FlowMind meets its acceptance criteria for the core flow. The weakest areas of evidence are AI output "
-         "quality and real-user acceptance, which we would address first in a next version.", align="justify")
+rep.para('All 19 test cases passed in the final run and all six defects are fixed, so FlowMind meets its acceptance criteria for the core flow. The weakest evidence is AI output quality and real-user acceptance, which we would address first.', align="justify")
 
 # =====================================================================================  CHAPTER 7
 rep.chapter_title("Chapter 7: Conclusion and Future Work")
 rep.h2("7.1 Project Summary")
-rep.para("FlowMind turns lecture slides into study notes and practice tests and keeps track of how the student is doing. "
-         "We reached this product through three iterations managed with Scrum in Jira, and the final version applies six "
-         "data structures and algorithms in real features. The deliverables are the deployed web application, its source "
-         "code on GitHub, the Jira project, the draw.io design models and this report.", align="justify")
+rep.para("FlowMind turns lecture slides into study notes and practice tests and tracks the student's progress. It was reached through three Scrum iterations in Jira and applies six data structures and algorithms in real features. The deliverables are the deployed app, its source code on GitHub, the Jira project, the draw.io models and this report.", align="justify")
 rep.h2("7.2 Achievement of Objectives")
 rep.table("Achievement of objectives", ["Objective ID", "Objective", "Achievement (Yes/Partial/No)", "Evidence / Explanation"], [
     ["OBJ-01", "Notes from .pptx, .pdf or text in one step", "Yes", "FR-01–03 implemented; TC-02, TC-11, TC-12; live site."],
@@ -742,9 +592,7 @@ rep.bullets([
     "A short user study with classmates to measure whether test scores improve.",
 ])
 rep.h2("7.5 Final Conclusion")
-rep.para("FlowMind shows that a small team can build a focused, useful study tool by combining an LLM with simple, well-tested "
-         "data structures and an iterative process. The two concept changes cost us time, but they are the reason the final "
-         "product addresses a problem we and our classmates actually have.", align="justify")
+rep.para('FlowMind shows that a small team can build a focused study tool by combining an LLM with simple, well-tested data structures and an iterative process. The two concept changes cost time, but they are why the product solves a problem we and our classmates actually have.', align="justify")
 
 # =====================================================================================  REFERENCES
 rep.chapter_title("References", numbered=False)
@@ -771,8 +619,7 @@ for r in refs:
 rep.chapter_title("Appendices", numbered=False)
 rep.chapter = "A"
 rep.h2("Appendix A: Supporting Requirements Evidence")
-rep.para("The requirements evolved through three working versions. The Git history below is the evidence of each iteration "
-         "and of the review decisions described in Section 2.11.", align="justify")
+rep.para('The Git history below is the evidence for the three iterations and the review decisions in Section 2.11.', align="justify")
 rep.table("Commit history used as requirements evidence", ["Date", "Author", "Commit"], [
     ["24 Nov 2026", "Muhammad Areeb Khan", "first commit"],
     ["1 Dec 2026", "Muhammad Areeb Khan", "Prepare FlowMind for deployment; fix React Flow build error; connect backend to Neon PostgreSQL"],
@@ -795,21 +642,14 @@ rep.table("REST API endpoints", ["Method", "Path", "Purpose"], [
 ], [2.0, 5.6, 9.4])
 rep.h3("Data Flow Diagram – Level 0 (Context)")
 rep.appendix_figure(D + "figB_dfd0.png", "Data flow diagram, Level 0 (context diagram)", "B", 16.5)
-rep.para("Level 0 shows FlowMind as a single process with the two external entities that exchange data with it: the "
-         "Student and the OpenAI API. Every arrow is labelled with the data it carries. As the notation requires, no data "
-         "stores appear at this level.", align="justify")
+rep.para('Level 0 shows FlowMind as one process exchanging labelled data flows with two external entities, the Student and the OpenAI API; as the notation requires, no data stores appear.', align="justify")
 rep.h3("Data Flow Diagram – Level 1")
 rep.appendix_figure(D + "figB_dfd1.png", "Data flow diagram, Level 1", "B", 17)
-rep.para("Level 1 opens the system into five processes: 1.0 read slide text, 2.0 generate notes, 3.0 find, read and ask "
-         "about notes, 4.0 run a test and 5.0 track progress. The two data stores are the database tables study_notes (D1) "
-         "and quiz_attempts (D2). The diagram is balanced with Level 0: the same external entities appear, and every data "
-         "flow into or out of the system at Level 0 appears here as well.", align="justify")
+rep.para('Level 1 splits the system into five processes (1.0 to 5.0) and two data stores, study_notes (D1) and quiz_attempts (D2). It is balanced with Level 0: the same external entities and the same system inputs and outputs appear.', align="justify")
 rep.h3("CRC Cards")
 rep.appendix_figure(D + "figB_crc.png", "CRC cards for the main classes", "B", 16.5)
-rep.para("Each CRC card names one class, lists what it is responsible for on the left and the classes that help it on "
-         "the right. They summarise the same classes as the class diagram (Figure 5.4) from the point of view of their jobs.", align="justify")
-rep.para("The draw.io source of every diagram (fig3_1_process.drawio to fig5_9_deployment.drawio, and figB_dfd0.drawio, "
-         "figB_dfd1.drawio and figB_crc.drawio) is included in the submission folder 'diagrams'.", align="justify")
+rep.para('Each CRC card names a class, its responsibilities (left) and the classes it collaborates with (right), giving a job-focused view of the classes in Figure 5.4.', align="justify")
+rep.para("The .drawio source of every diagram is in the submission folder 'diagrams'.", align="justify")
 rep.h2("Appendix C: Jira Evidence")
 rep.appendix_figure(J + "jira_sprint1.png", "Sprint 1 in the backlog with goal, dates, estimates and assignees (captured before the 10 Dec status update)", "C", 14.5)
 rep.appendix_figure(J + "jira_issues.png", "Work items under epic SCRUM-19, all assigned to Saad Aslam and marked Done", "C", 17)
