@@ -237,7 +237,7 @@ rep.h2("2.6 Non-Functional Requirements")
 NFR = [
     ["NFR-01", "Performance", "Non-AI API requests answer in under 500 ms on a local machine; AI note generation is cut off after 90 s.", "Timed test (TC-15); timeout setting reviewed"],
     ["NFR-02", "Security", "API keys and the database URL live only in server environment variables; only known frontend origins pass CORS; errors never print the URL.", "CORS test (TC-14); code review of database.py"],
-    ["NFR-03", "Usability", "Four numbered tabs; layout works at 375, 768 and 1024 px without sideways scrolling; tests can be answered with keys 1–4 and Enter.", "Manual walk-through on the live site"],
+    ["NFR-03", "Usability", "Four numbered tabs; layout works at 375, 768 and 1024 px without sideways scrolling; tests can be answered with keys 1–4 (or A–D) and Enter.", "Manual walk-through on the live site"],
     ["NFR-04", "Availability", "A /health endpoint reports whether the database is reachable; AI calls are retried after rate-limit errors.", "TC-01; code review of ai/retry.py"],
     ["NFR-05", "Reliability", "Bad input returns a 4xx code with a readable message (422, 413, 404, 409, 503); nothing is saved after a failed AI call.", "TC-10 to TC-13"],
     ["NFR-06", "Maintainability", "Every DSA structure is in one commented module with a self-test; request and response bodies are typed with Pydantic.", "DSA self-test (TC-19); inspection"],
@@ -250,7 +250,7 @@ rep.bullets([
     "**BR-01:** A score counts only answers that were right on the first try; retried answers are shown but not counted.",
     "**BR-02:** Percentages are rounded half up (7 of 8 = 88%) in the backend and frontend alike.",
     "**BR-03:** A note's test is generated once and reused, so repeated attempts are comparable; 'New questions' replaces it.",
-    "**BR-04:** The undo stack keeps the last ten deleted notes in server memory; older ones are dropped.",
+    "**BR-04:** The undo stack keeps the last twenty deleted notes in server memory; older ones are dropped.",
     "**BR-05:** Untested notes rank as the weakest in the revise-next list.",
     "**Data entities:** StudyNote (course, title, source name and type, notes JSON, source text, quiz JSON, created time) and "
     "QuizAttempt (note, correct, total, created time). Deleting a note deletes its attempts.",
@@ -314,7 +314,7 @@ rep.table("Requirements traceability matrix", ["Req. ID", "Source", "Design / UM
     ["FR-06", "ST-01, ST-02", "merge_sort()", "SCRUM-25", "TC-04", "Done"],
     ["FR-07", "ST-01", "NoteReader component", "SCRUM-26", "Manual", "Done"],
     ["FR-08", "ST-01", "Documents component", "SCRUM-26", "TC-05", "Done"],
-    ["FR-09", "ST-01", "ai.jobs answer_question", "SCRUM-26", "Manual", "Done"],
+    ["FR-09", "ST-01", "ai.jobs ask_tutor()", "SCRUM-26", "Manual", "Done"],
     ["FR-10", "ST-01, ST-02", "UndoStack; state machine Fig 5.7", "SCRUM-27", "TC-06", "Done"],
     ["FR-11", "ST-01", "Quiz, Question classes", "SCRUM-28", "TC-07", "Done"],
     ["FR-12", "ST-01, ST-02", "Queue<T>; activity Fig 5.6", "SCRUM-28", "TC-16", "Done"],
@@ -440,7 +440,7 @@ rep.table("Sprints", ["Sprint", "Duration", "Sprint Goal", "Selected Stories / T
     ["Sprint 0", "13–27 Nov", "Set up the project and workspace", "SCRUM-1, SCRUM-2, SCRUM-4", "Closed 10 Dec; two unused placeholder items returned to the backlog"],
     ["Sprint 1", "1–6 Dec", "Build the frontend, backend, database and core task management of v1", "SCRUM-3, 5, 6, 7, 18", "Built and deployed; all items Done; closed 10 Dec"],
     ["Sprint 2", "23–27 Nov", "Graph dependencies, topological sort, heap scheduling, cycle detection", "SCRUM-8 to SCRUM-11", "Code delivered in v1; all items Done; sprint started and closed in Jira on 10 Dec"],
-    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-19 to 34", "v3 delivered; still active for the demo and report"],
+    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-20 to 34", "v3 delivered; still active for the demo and report"],
 ], [1.7, 2.3, 5.2, 3.6, 4.2], size=8)
 rep.figure(J + "jira_sprint3.png", "Sprint 3 in the Jira backlog with its dates, goal and selected items", 17)
 rep.para("Figure 4.2 shows Sprint 3, the only open sprint, with its dates, goal, the first of its 20 work items and their "
@@ -490,7 +490,7 @@ rep.table("Milestones", ["Milestone", "Target Date", "Deliverable / Evidence", "
     ["M2 v1 live", "2 Dec 2026", "v1 on Vercel with Neon database", "Achieved"],
     ["M3 v3 built", "8 Dec 2026", "Commit 6d58a76 'Rebuild FlowMind as a slides-to-study-notes app'", "Achieved"],
     ["M4 v3 live", "9 Dec 2026", "Live site on Vercel + Supabase; /health reports the database connected", "Achieved"],
-    ["M5 Report submitted", "12 Dec 2026", "This report with plagiarism and AI reports", "In progress"],
+    ["M5 Report submitted", "12 Dec 2026", "This report, the Jira project and the draw.io files", "In progress"],
 ], [3.6, 2.8, 8.4, 2.2])
 rep.h2("4.9 Risks and Mitigation")
 rep.table("Risks", ["Risk", "Likelihood", "Impact", "Mitigation / Response", "Owner"], [
@@ -534,7 +534,11 @@ rep.para(
     "search and for the AI tutor. quiz_attempts stores one row per finished test, linked to its note with a foreign key and "
     "ON DELETE CASCADE. Scores are computed from correct and total rather than stored, so the rounding rule lives in one place.", align="justify")
 rep.h2("5.4 UML Diagrams")
-rep.para("All diagrams were drawn in draw.io; the editable .drawio files are submitted with this report.", align="justify")
+rep.para("All diagrams were drawn in draw.io using the notation from the course notes on analysis modeling: actors outside a "
+         "system boundary for use cases, name : Class objects with lifelines and activation bars for sequence diagrams, "
+         "start and end dots with guarded decisions for activity diagrams, and three-part class boxes with visibility and "
+         "multiplicities. The flow-oriented models (data flow diagrams, Level 0 and Level 1) and CRC cards are in Appendix B. "
+         "The editable .drawio files are submitted with this report.", align="justify")
 rep.h3("5.4.1 Use Case Diagram")
 rep.figure(D + "fig5_3_usecase.png", "Use case diagram", 14.5)
 rep.para("The Student is the only human actor; the OpenAI service is a secondary actor used by the three AI use cases. "
@@ -544,18 +548,23 @@ rep.para("The Student is the only human actor; the OpenAI service is a secondary
 rep.h3("5.4.2 Class Diagram")
 rep.figure(D + "fig5_4_class.png", "Class diagram")
 rep.para("Blue classes are database entities, green ones are the DSA structures written by us, yellow ones are the AI output "
-         "schemas and orange is the AI service module. ActivityLog is a singly linked list of ActivityNode objects with a tail "
-         "pointer, so appending is O(1). UndoStack is a linked stack with a size limit. InvertedIndex maps each word to the "
+         "schemas and orange is the AI module, marked «control» because it coordinates the work. Each class has three parts "
+         "(name, attributes, operations), with + for public and - for private members, and every link shows its multiplicity "
+         "at both ends. Filled diamonds are composition: a part cannot exist without its whole. ActivityLog is a singly linked list of ActivityNode objects with a tail "
+         "pointer, so appending is O(1). UndoStack is a linked stack that keeps at most 20 items. InvertedIndex maps each word to the "
          "notes that contain it and how often. merge_sort and revise_next are functions in the algorithms module; revise_next "
          "uses Python's heapq min-heap. The Queue<T> class in the frontend holds Question objects during a test.", align="justify")
 rep.h3("5.4.3 Sequence Diagram")
 rep.figure(D + "fig5_5_sequence.png", "Sequence diagram – create study notes from a PowerPoint file")
-rep.para("Figure 5.5 follows UC-01. The PowerPoint file never leaves the browser; only its text is posted to /notes/generate. "
-         "The backend validates the body, calls the AI and saves the note only after valid notes come back. The alt frame "
-         "shows the failure path: 503 if no key is configured and 502 if the AI call fails, and in both cases nothing is saved.", align="justify")
+rep.para("Figure 5.5 follows UC-01. The Student actor starts it, and each object is written as name : Class with a dashed "
+         "lifeline and an activation bar while it is working. Messages are numbered (1, 1.1, 1.2, 1.2.1) to show which call "
+         "happens inside which, and dashed arrows are returns. The PowerPoint file never leaves the browser (1.1); only its "
+         "text is posted to /notes/generate (1.2). The alt frame has two parts: if the AI is set up and the call succeeds, the "
+         "notes are saved and returned; [else] the backend returns 503 (no key) or 502 (AI error) and nothing is saved.", align="justify")
 rep.h3("5.4.4 Activity Diagram")
-rep.figure(D + "fig5_6_activity.png", "Activity diagram – take a test", 13)
-rep.para("Figure 5.6 uses three swimlanes for UC-02. The decision 'Quiz saved for note?' avoids paying for a new AI call on "
+rep.figure(D + "fig5_6_activity.png", "Activity (swimlane) diagram – take a test", 13)
+rep.para("Figure 5.6 is an activity diagram drawn with swimlanes, one column for each party in UC-02, so it shows both "
+         "the order of steps and who does each one; arrows that cross a lane line are hand-offs. The decision 'Quiz saved for note?' avoids paying for a new AI call on "
          "every attempt. The loop between 'Dequeue next question' and 'Queue empty?' is the retry queue: a wrong answer is "
          "enqueued again, so the test only ends when every question has been answered correctly once.", align="justify")
 rep.h3("5.4.5 State Machine Diagram")
@@ -784,8 +793,23 @@ rep.table("REST API endpoints", ["Method", "Path", "Purpose"], [
     ["POST", "/notes/{id}/ask", "AI tutor answer"], ["GET", "/notes/{id}/quiz?fresh=", "Saved or new test"],
     ["POST", "/notes/{id}/attempts", "Save a finished test"], ["GET", "/progress", "Totals, revise next (min-heap), activity (linked list)"],
 ], [2.0, 5.6, 9.4])
-rep.para("The draw.io source of every diagram (fig3_1_process.drawio to fig5_9_deployment.drawio) is included in the "
-         "submission folder 'diagrams'.", align="justify")
+rep.h3("Data Flow Diagram – Level 0 (Context)")
+rep.appendix_figure(D + "figB_dfd0.png", "Data flow diagram, Level 0 (context diagram)", "B", 16.5)
+rep.para("Level 0 shows FlowMind as a single process with the two external entities that exchange data with it: the "
+         "Student and the OpenAI API. Every arrow is labelled with the data it carries. As the notation requires, no data "
+         "stores appear at this level.", align="justify")
+rep.h3("Data Flow Diagram – Level 1")
+rep.appendix_figure(D + "figB_dfd1.png", "Data flow diagram, Level 1", "B", 17)
+rep.para("Level 1 opens the system into five processes: 1.0 read slide text, 2.0 generate notes, 3.0 find, read and ask "
+         "about notes, 4.0 run a test and 5.0 track progress. The two data stores are the database tables study_notes (D1) "
+         "and quiz_attempts (D2). The diagram is balanced with Level 0: the same external entities appear, and every data "
+         "flow into or out of the system at Level 0 appears here as well.", align="justify")
+rep.h3("CRC Cards")
+rep.appendix_figure(D + "figB_crc.png", "CRC cards for the main classes", "B", 16.5)
+rep.para("Each CRC card names one class, lists what it is responsible for on the left and the classes that help it on "
+         "the right. They summarise the same classes as the class diagram (Figure 5.4) from the point of view of their jobs.", align="justify")
+rep.para("The draw.io source of every diagram (fig3_1_process.drawio to fig5_9_deployment.drawio, and figB_dfd0.drawio, "
+         "figB_dfd1.drawio and figB_crc.drawio) is included in the submission folder 'diagrams'.", align="justify")
 rep.h2("Appendix C: Jira Evidence")
 rep.appendix_figure(J + "jira_sprint1.png", "Sprint 1 in the backlog with goal, dates, estimates and assignees (captured before the 10 Dec status update)", "C", 14.5)
 rep.appendix_figure(J + "jira_issues.png", "Work items under epic SCRUM-19, all assigned to Saad Aslam and marked Done", "C", 17)
@@ -799,12 +823,8 @@ rep.h2("Appendix E: Test Evidence")
 rep.appendix_figure(S + "app_results.png", "Result screen on the live site after TC-17: 7 of 8 right first time, 88%", "E", 13)
 rep.appendix_figure(E + "dsa_selftest.png", "Output of the DSA self-test (TC-19)", "E", 16)
 rep.para("The test script is report/evidence/api_tests.py in the repository and can be rerun from the backend folder.", align="justify")
-rep.h2("Appendix F: Plagiarism / Similarity Report")
-rep.note_box("[Attach the complete similarity report here and state the score. The maximum permitted score is 9%.]")
-rep.h2("Appendix G: AI Detection Report")
-rep.note_box("[Attach the complete AI detection report here and state the score. The maximum permitted score is 9%.]")
-rep.chapter = "H"
-rep.h2("Appendix H: Contribution Statement")
+rep.chapter = "F"
+rep.h2("Appendix F: Contribution Statement")
 rep.table("Contribution statement", ["Member Name / ID", "Requirements", "Design", "Jira / Planning", "Testing", "Documentation"], [
     ["Saad Aslam / [ID]", "v2 and v3 requirements; review changes", "v3 architecture, UI, DSA engine, AI design, UML diagrams", "v3 epic and work items; Sprint 3", "API, DSA and browser tests; bug fixes", "README; this report"],
     ["Muhammad Areeb Khan / [ID]", "v1 backlog and user stories", "v1 frontend, backend and graph features", "Jira project setup, Sprints 0–2", "v1 build and deployment fixes", "v1 project documentation"],

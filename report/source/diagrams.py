@@ -167,11 +167,11 @@ att = d.box(20, 300, 250, 120, cls("QuizAttempt", ["+id: int", "+note_id: int", 
 d.edge(note, att, "", "endArrow=none;html=1;rounded=0;" + FONT, id="a1")
 d.box(150, 238, 40, 20, "1", "text;html=1;")
 d.box(150, 272, 40, 20, "0..*", "text;html=1;")
-log = d.box(320, 20, 250, 150, cls("ActivityLog", ["-head: ActivityNode", "-tail: ActivityNode", "-size: int"],
+log = d.box(320, 20, 250, 150, cls("ActivityLog", ["-head: ActivityNode", "-tail: ActivityNode", "-length: int"],
                                    ["+append(activity: dict)", "+to_list(): list", "+__len__(): int"], "linked list"), CLASS + GREEN)
-lnode = d.box(320, 210, 250, 80, cls("ActivityNode", ["+activity: dict", "+next: ActivityNode"]), CLASS + GREEN)
+lnode = d.box(320, 210, 250, 80, cls("ActivityNode", ["+data: dict", "+next: ActivityNode"]), CLASS + GREEN)
 d.edge(log, lnode, "0..*", COMPOSE)
-stk = d.box(620, 20, 250, 185, cls("UndoStack", ["-top: StackNode", "-size: int", "-limit: int"],
+stk = d.box(620, 20, 250, 185, cls("UndoStack", ["+MAX_SIZE: int = 20", "-top: StackNode", "-size: int"],
                                    ["+push(value)", "+pop(): Any", "+peek(): Any", "+is_empty(): bool", "-_drop_bottom()"], "stack"), CLASS + GREEN)
 snode = d.box(620, 245, 250, 80, cls("StackNode", ["+value: Any", "+below: StackNode"]), CLASS + GREEN)
 d.edge(stk, snode, "0..*", COMPOSE)
@@ -188,48 +188,61 @@ d.edge(sn, kt, "4..10", COMPOSE)
 qz = d.box(620, 380, 250, 70, cls("Quiz", ["+questions: list[Question]"], [], "AI output"), CLASS + YELLOW)
 qu = d.box(620, 510, 250, 110, cls("Question", ["+question: str", "+options: list[str] (4)", "+answer: int", "+explanation: str"]), CLASS + YELLOW)
 d.edge(qz, qu, "8", COMPOSE)
-jobs = d.box(10, 480, 285, 150, cls("ai.jobs (module)", [], ["+write_notes(course, source, text): StudyNotes", "+make_quiz(notes): Quiz",
-                                                            "+answer_question(note, q, history): TutorAnswer", "-_run(agent, prompt)"], "service"), CLASS + ORANGE)
+jobs = d.box(10, 480, 285, 150, cls("ai.jobs (module)", [], ["+write_notes(course, source_name, text): StudyNotes", "+make_quiz(notes): Quiz",
+                                                            "+ask_tutor(notes, question, history): str", "-_run(agent, prompt)"], "control"), CLASS + ORANGE)
 d.edge(jobs, sn, "creates", DASHED, exit=(1, 0.2), entry=(0, 0.75))
 d.edge(jobs, qz, "creates", DASHED + ORTHO, exit=(0.5, 1), entry=(0, 0.5), points=[(157, 670), (600, 670), (600, 415)])
-que = d.box(920, 380, 300, 175, cls("Queue&lt;T&gt; (frontend, TypeScript)", ["-items: T[]", "-head: int"],
-                                     ["+enqueue(value: T)", "+dequeue(): T | undefined", "+peek(): T | undefined", "+isEmpty(): boolean", "+clone(): Queue&lt;T&gt;"], "queue"), CLASS + PURPLE)
+que = d.box(920, 380, 300, 200, cls("Queue&lt;T&gt; (frontend, TypeScript)", ["-head: QueueNode&lt;T&gt;", "-tail: QueueNode&lt;T&gt;", "-count: number"],
+                                     ["+enqueue(value: T)", "+dequeue(): T | undefined", "+size: number", "+peek(): T | undefined", "+isEmpty(): boolean", "+clone(): Queue&lt;T&gt;"], "queue"), CLASS + PURPLE)
 d.edge(que, qu, "holds", DASHED, exit=(0, 0.7), entry=(1, 0.5))
 d.edge(idx, note, "indexes (by id)", DASHED + ORTHO, exit=(0.5, 0), entry=(0.5, 0), points=[(1070, 6), (145, 6)])
+for mx, my in [(450, 172), (750, 207), (393, 512), (486, 512), (750, 452)]:
+    d.box(mx, my, 20, 16, "1", "text;html=1;fontSize=12;")
 save("fig5_4_class", d)
 
 # ---------------------------------------------------------------- 5.5 Sequence
-d = Diagram("Sequence", 1200, 640)
-names = ["Student", "Frontend\n(Create page)", "FastAPI backend", "AI agent\n(OpenAI)", "Database"]
-xs = [90, 340, 600, 860, 1100]
-for i, (x, nm) in enumerate(zip(xs, names)):
-    d.box(x - 70, 10, 140, 610, nm.replace("\n", "<br>"), LIFELINE + (BLUE if i == 1 else GREEN if i == 2 else ORANGE if i == 3 else PURPLE if i == 4 else GREY))
-y = 80
-def msg(i, j, label, reply=False, dy=38):
-    global y
-    if i == j:
-        d.line(xs[i] + 6, y, xs[i] + 6, y + 22, "", MSG + "edgeStyle=none;")
-        d.box(xs[i] + 12, y - 12, 210, 30, label, "text;html=1;align=left;fontSize=11;")
-        y += 22
-    else:
-        d.line(xs[i] + (6 if j > i else -6), y, xs[j] + (-6 if j > i else 6), y, label, (REPLY if reply else MSG) + "verticalAlign=bottom;labelBackgroundColor=none;fontSize=11;")
-    y += dy
-msg(0, 1, "1: choose .pptx, course, click Make notes")
-msg(1, 1, "2: readSlides(file) — JSZip reads slide XML")
-msg(1, 2, "3: POST /notes/generate {course, source_name, text}")
-msg(2, 2, "4: validate body (Pydantic), check AI is set up")
-msg(2, 3, "5: write_notes(course, text) + input guardrail")
-msg(3, 2, "6: StudyNotes (summary, sections, terms, tips)", True)
-msg(2, 4, "7: INSERT INTO study_notes")
-msg(4, 2, "8: new note id", True)
-msg(2, 1, "9: 201 Created — NoteDetail JSON", True)
-msg(1, 0, "10: open note in Notes tab, show toast", True)
-fy = y + 4
-d.box(30, fy, 1140, 110, "alt", "shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;fillColor=none;" + FONT)
-d.box(90, fy + 2, 300, 22, "[AI not configured or AI call fails]", "text;html=1;align=left;fontSize=11;fontStyle=2;")
-y = fy + 50
-msg(2, 1, "503 (no key) / 502 (AI error) with readable message", True)
-msg(1, 0, "error toast; nothing is saved", True)
+d = Diagram("Sequence", 1200, 760)
+H = 740
+xs = [75, 300, 560, 820, 1080]
+# actor (stick figure) + dashed lifeline
+d.box(55, 8, 40, 56, "Student", ACTOR)
+d.line(75, 92, 75, H, "", "endArrow=none;dashed=1;html=1;")
+objs = ["ui : CreatePage", "api : FastAPIApp", "ai : AIJobs", "db : Database"]
+cols = [BLUE, GREEN, ORANGE, PURPLE]
+for x, nm, c in zip(xs[1:], objs, cols):
+    d.box(x - 75, 20, 150, H - 20, f"<u>{nm}</u>", LIFELINE + c)
+def act(i, y1, y2):
+    d.box(xs[i] - 6, y1, 12, y2 - y1, "", ACTIVATION)
+def msg(i, j, y, label, reply=False):
+    off = 6
+    x1 = xs[i] + (off if j > i else -off) if i else xs[i]
+    x2 = xs[j] + (-off if j > i else off) if j else xs[j]
+    d.line(x1, y, x2, y, label, (REPLY if reply else MSG) + "verticalAlign=bottom;labelBackgroundColor=none;fontSize=11;")
+def selfmsg(i, y, label):
+    d.line(xs[i] + 6, y, xs[i] + 40, y, "", "endArrow=none;html=1;")
+    d.line(xs[i] + 40, y, xs[i] + 40, y + 22, "", "endArrow=none;html=1;")
+    d.line(xs[i] + 40, y + 22, xs[i] + 6, y + 22, "", MSG)
+    d.box(xs[i] + 46, y - 4, 230, 30, label, "text;html=1;align=left;fontSize=11;")
+act(1, 110, 690)
+act(2, 210, 690)
+act(3, 300, 350)
+act(4, 380, 420)
+msg(0, 1, 120, "1: makeNotes(file, course)")
+selfmsg(1, 150, "1.1: readSlides(file) (JSZip, in browser)")
+msg(1, 2, 220, "1.2: POST /notes/generate(course, source_name, text)")
+fy = 250
+d.box(30, fy, 1150, 460, "alt", "shape=umlFrame;whiteSpace=wrap;html=1;width=50;height=24;fillColor=none;" + FONT)
+d.box(90, fy + 2, 320, 22, "[AI is set up and the call succeeds]", "text;html=1;align=left;fontSize=11;fontStyle=2;")
+msg(2, 3, 310, "1.2.1: write_notes(course, source_name, text)")
+msg(3, 2, 345, "StudyNotes", True)
+msg(2, 4, 390, "1.2.2: insert(study_notes)")
+msg(4, 2, 418, "note id", True)
+msg(2, 1, 460, "201 Created: NoteDetail", True)
+msg(1, 0, 500, "note shown in Notes tab", True)
+d.line(30, 540, 1180, 540, "", "endArrow=none;dashed=1;html=1;")
+d.box(90, 544, 200, 22, "[else]", "text;html=1;align=left;fontSize=11;fontStyle=2;")
+msg(2, 1, 610, "503 (no AI key) / 502 (AI error)", True)
+msg(1, 0, 660, "error message; nothing is saved", True)
 save("fig5_5_sequence", d)
 
 # ---------------------------------------------------------------- 5.6 Activity (take a test)
@@ -344,6 +357,84 @@ d.edge(be, ai, "HTTPS", ARROW, exit=(1, 0.15), entry=(0, 0.75))
 d.edge(gh, fe, "push to main → build", DASHED + ORTHO, exit=(0.5, 0), entry=(0.5, 0), points=[(1055, 10), (450, 10)])
 d.edge(gh, be, "push to main → build", DASHED + ORTHO, exit=(0.5, 1), entry=(0.5, 1), points=[(1055, 515), (450, 515)])
 save("fig5_9_deployment", d)
+
+# ---------------------------------------------------------------- B: DFD Level 0
+PROC = "ellipse;whiteSpace=wrap;html=1;aspect=fixed;" + FONT
+EXT = BOX + GREY
+STORE = "shape=partialRectangle;whiteSpace=wrap;html=1;right=0;align=left;spacingLeft=8;fillColor=#FFFFFF;" + FONT
+FLOW = ARROW + "fontSize=11;"
+d = Diagram("DFD Level 0", 980, 420)
+stu = d.box(20, 140, 150, 130, "Student", EXT)
+sysp = d.box(400, 115, 180, 180, "<b>0</b><br>FlowMind<br>system", PROC + BLUE)
+oai = d.box(810, 140, 150, 130, "OpenAI API", EXT)
+d.edge(stu, sysp, "slides / text, course,<br>search words, answers,<br>questions about a note", FLOW, exit=(1, 0.15), entry=(0.08, 0.25))
+d.edge(sysp, stu, "study notes, note PDF,<br>test questions and feedback,<br>scores and progress", FLOW, exit=(0.08, 0.75), entry=(1, 0.85))
+d.edge(sysp, oai, "slide text, notes,<br>student question", FLOW, exit=(0.92, 0.25), entry=(0, 0.15))
+d.edge(oai, sysp, "generated notes,<br>quiz questions, answer", FLOW, exit=(0, 0.85), entry=(0.92, 0.75))
+save("figB_dfd0", d)
+
+# ---------------------------------------------------------------- B: DFD Level 1
+d = Diagram("DFD Level 1", 1220, 790)
+LBL = "text;html=1;fontSize=11;align=center;labelBackgroundColor=#FFFFFF;"
+stu = d.box(10, 340, 130, 70, "Student", EXT)
+oai = d.box(1020, 170, 140, 70, "OpenAI API", EXT)
+p1 = d.box(220, 20, 130, 130, "<b>1.0</b><br>Read slide<br>text", PROC + BLUE)
+p2 = d.box(620, 20, 130, 130, "<b>2.0</b><br>Generate<br>notes", PROC + BLUE)
+p3 = d.box(230, 590, 130, 130, "<b>3.0</b><br>Find, read and<br>ask about notes", PROC + BLUE)
+p4 = d.box(780, 320, 130, 130, "<b>4.0</b><br>Run test", PROC + BLUE)
+p5 = d.box(580, 600, 130, 130, "<b>5.0</b><br>Track<br>progress", PROC + BLUE)
+d1 = d.box(380, 365, 220, 40, "<b>D1</b>&nbsp;&nbsp; study_notes", STORE)
+d2 = d.box(880, 640, 220, 40, "<b>D2</b>&nbsp;&nbsp; quiz_attempts", STORE)
+d.edge(stu, p1, ".pptx / .pdf / text, course", FLOW, exit=(0.5, 0), entry=(0, 0.5), points=[(75, 85)])
+d.edge(p1, p2, "plain slide text", FLOW)
+d.edge(p2, oai, "slide text + prompt", FLOW, exit=(1, 0.45), entry=(0.3, 0), points=[(1062, 78)])
+d.edge(oai, p2, "notes (JSON)", FLOW, exit=(0, 0.3), entry=(0.85, 0.85))
+d.edge(p2, d1, "new note", FLOW, exit=(0.2, 0.9), entry=(0.75, 0))
+d.edge(stu, p4, "answers", FLOW, exit=(1, 0.15), entry=(0.06, 0.25), points=[(200, 350), (200, 300), (760, 300), (760, 352)])
+d.edge(d1, p4, "saved quiz, notes", FLOW, exit=(1, 0.5), entry=(0, 0.5))
+d.edge(p4, oai, "notes (first test)", FLOW, exit=(0.85, 0.15), entry=(0.2, 1))
+d.edge(oai, p4, "8 questions", FLOW, exit=(0.7, 1), entry=(1, 0.5), points=[(1118, 385)])
+d.edge(p4, stu, "", FLOW, exit=(0.5, 1), entry=(1, 0.7), points=[(845, 470), (175, 470), (175, 389)])
+d.box(640, 452, 190, 18, "questions, feedback, score", LBL)
+d.edge(p4, d2, "attempt (correct, total)", FLOW, exit=(0.75, 0.95), entry=(0.3, 0))
+d.edge(stu, p3, "search words, sort,<br>delete / undo,<br>question about a note", FLOW, exit=(0.4, 1), entry=(0, 0.5), points=[(62, 655)])
+d.edge(d1, p3, "notes", FLOW, exit=(0.25, 1), entry=(0.97, 0.35))
+d.edge(p3, stu, "", FLOW, exit=(0.1, 0.25), entry=(1, 0.95))
+d.box(80, 522, 130, 32, "note list, note,<br>PDF, AI answer", LBL)
+d.edge(d1, p5, "notes", FLOW, exit=(0.75, 1), entry=(0.3, 0.03))
+d.edge(d2, p5, "attempts", FLOW, exit=(0, 0.5), entry=(1, 0.5))
+d.edge(p5, stu, "totals, revise next, recent activity", FLOW, exit=(0.5, 1), entry=(0.1, 1), points=[(645, 770), (23, 770)])
+d.edge(p3, oai, "", FLOW, exit=(0.35, 0.02), entry=(1, 0.35), points=[(275, 555), (1200, 555), (1200, 194)])
+d.edge(oai, p3, "", FLOW, exit=(1, 0.75), entry=(0.6, 0), points=[(1185, 222), (1185, 572), (308, 572)])
+d.box(400, 547, 170, 16, "note + student question", LBL)
+d.box(420, 564, 90, 16, "AI answer", LBL)
+save("figB_dfd1", d)
+
+# ---------------------------------------------------------------- B: CRC cards
+def crc(name, desc, rows):
+    body = "".join(f"<tr><td style='border-top:1px solid #999;padding:3px 6px;vertical-align:top'>{r}</td>"
+                   f"<td style='border-top:1px solid #999;border-left:1px solid #999;padding:3px 6px;vertical-align:top'>{c}</td></tr>" for r, c in rows)
+    return (f"<table style='width:100%;border-collapse:collapse;font-size:11px'>"
+            f"<tr><td colspan='2' style='padding:4px 6px'><b>Class: {name}</b></td></tr>"
+            f"<tr><td colspan='2' style='border-top:1px solid #999;padding:3px 6px'><i>{desc}</i></td></tr>"
+            f"<tr><td style='border-top:1px solid #999;padding:3px 6px;width:62%'><b>Responsibility</b></td>"
+            f"<td style='border-top:1px solid #999;border-left:1px solid #999;padding:3px 6px'><b>Collaborator</b></td></tr>{body}</table>")
+CARD = "rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;overflow=fill;fillColor=#FFFDF5;strokeColor=#666666;" + FONT
+d = Diagram("CRC cards", 1000, 420)
+d.box(10, 10, 470, 190, crc("StudyNote", "One saved set of notes made from one lecture.", [
+    ("Store course, title, source file and type", ""), ("Keep the notes (summary, sections, terms, tips)", "StudyNotes"),
+    ("Keep the original slide text for search and the tutor", "InvertedIndex"), ("Keep the saved test", "Quiz"),
+    ("Own the attempts made on it (deleted with it)", "QuizAttempt")]), CARD)
+d.box(510, 10, 470, 190, crc("QuizAttempt", "One finished test of one note.", [
+    ("Record correct answers and total", ""), ("Belong to exactly one note", "StudyNote"),
+    ("Give the score as a whole percent, rounded half up", ""), ("Feed the progress page and revise-next list", "algorithms (revise_next)")]), CARD)
+d.box(10, 220, 470, 170, crc("UndoStack", "Last-in, first-out store of deleted notes (server memory).", [
+    ("Push a full copy of a note when it is deleted", "StudyNote"), ("Pop the newest copy when the student clicks Undo", "StudyNote"),
+    ("Drop the oldest copy above 20 items", "StackNode"), ("Report when there is nothing to undo (409)", "")]), CARD)
+d.box(510, 220, 470, 170, crc("Queue&lt;T&gt; (Test tab)", "First-in, first-out list of questions in a running test.", [
+    ("Hold the eight questions in order", "Question"), ("Give the next question to answer", ""),
+    ("Take a wrongly answered question back at the end", "Question"), ("Report how many questions are left", "")]), CARD)
+save("figB_crc", d)
 
 import json
 json.dump({k: v.model_xml() for k, v in diagrams.items()}, open(os.path.join(OUT, "_models.json"), "w"))
