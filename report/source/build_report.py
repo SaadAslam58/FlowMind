@@ -291,7 +291,7 @@ for name, actor, pre, trig, flow, alt, post in UC:
 rep.h2("2.9 Requirements Prioritization")
 rep.para("We used MoSCoW. 'Must' items form the core loop of create, read, test and track; without any of them the aim is not "
          "met. 'Should' items make the tool pleasant and show DSA use but are not on the critical path.", align="justify")
-rep.table("MoSCoW prioritisation", ["Requirement ID", "Priority", "Reason"], [
+rep.table("MoSCoW prioritisation", ["Requirement ID", "Priority (Must/Should/Could/Won't)", "Reason"], [
     ["FR-01, FR-02, FR-03", "Must", "No notes, no product."],
     ["FR-11, FR-12, FR-13", "Must", "Practice testing is the main learning benefit."],
     ["FR-14", "Must", "Shows weak areas; required by the aim."],
@@ -583,7 +583,7 @@ rep.para("The browser downloads the client bundle from the Vercel 'frontend' pro
          "directly. The backend runs as a Python serverless function and holds all secrets as environment variables. It "
          "connects to Supabase PostgreSQL over TLS through the connection pooler, and to OpenAI over HTTPS. Pushing to main on "
          "GitHub triggers a build of both projects.", align="justify")
-rep.h2("5.5 User Interface Design")
+rep.h2("5.5 User Interface Design / Wireframes")
 rep.para("The interface uses a warm paper-like palette, one accent colour and numbered tabs (1 Create, 2 Notes, 3 Test, "
          "4 Progress) so the order of use is obvious. Each DSA feature is labelled in the UI with a small tag, as the DSA course "
          "asked. The screens below are from the live site.", align="justify")
@@ -783,7 +783,7 @@ rep.table("Commit history used as requirements evidence", ["Date", "Author", "Co
     ["9 Dec 2026", "Saad Aslam", "Read DATABASE_URL more forgivingly and explain database errors (c3c51e5)"],
 ], [2.6, 4.0, 10.4])
 rep.chapter = "B"
-rep.h2("Appendix B: Additional Design Material")
+rep.h2("Appendix B: Additional UML / Design Material")
 rep.table("REST API endpoints", ["Method", "Path", "Purpose"], [
     ["GET", "/health, /status", "Database and AI status"], ["POST", "/notes/extract-pdf", "Read text from a PDF (≤ 4 MB)"],
     ["POST", "/notes/generate", "AI study notes from text"], ["POST", "/notes/sample", "Create the sample note"],
