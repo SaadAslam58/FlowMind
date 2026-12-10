@@ -437,22 +437,21 @@ rep.h2("4.4 Sprint Planning and Sprint Creation")
 rep.para("Sprints were created on the backlog with a name, dates and a goal, and items were dragged into them. Sprint length "
          "varied between five days and two weeks because it was fitted around our other course deadlines.", align="justify")
 rep.table("Sprints", ["Sprint", "Duration", "Sprint Goal", "Selected Stories / Tasks", "Outcome"], [
-    ["Sprint 0", "13–27 Nov", "Set up the project and workspace", "SCRUM-1, SCRUM-2, SCRUM-4", "Set-up done; two empty placeholder items never used"],
-    ["Sprint 1", "1–6 Dec", "Build the frontend, backend, database and core task management of v1", "SCRUM-3, 5, 6, 7, 18", "Built and deployed; all items Done"],
-    ["Sprint 2", "23–27 Nov", "Graph dependencies, topological sort, heap scheduling, cycle detection", "SCRUM-8 to SCRUM-11", "Code delivered in v1; all items Done, sprint never started in Jira"],
-    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-19 to 34", "v3 delivered; demo and report in progress"],
+    ["Sprint 0", "13–27 Nov", "Set up the project and workspace", "SCRUM-1, SCRUM-2, SCRUM-4", "Closed 10 Dec; two unused placeholder items returned to the backlog"],
+    ["Sprint 1", "1–6 Dec", "Build the frontend, backend, database and core task management of v1", "SCRUM-3, 5, 6, 7, 18", "Built and deployed; all items Done; closed 10 Dec"],
+    ["Sprint 2", "23–27 Nov", "Graph dependencies, topological sort, heap scheduling, cycle detection", "SCRUM-8 to SCRUM-11", "Code delivered in v1; all items Done; sprint started and closed in Jira on 10 Dec"],
+    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-19 to 34", "v3 delivered; still active for the demo and report"],
 ], [1.7, 2.3, 5.2, 3.6, 4.2], size=8)
-rep.figure(J + "jira_sprint3.png", "Sprint 3 in the Jira backlog with its dates, goal and selected items", 15)
-rep.para("Figure 4.2 shows Sprint 3 with its dates and goal. Jira hides finished items in the backlog view, so the v3 work "
-         "items that are Done appear on the board (Figure 4.3) and in the work item list (Figure C.2) instead.", align="justify")
+rep.figure(J + "jira_sprint3.png", "Sprint 3 in the Jira backlog with its dates, goal and selected items", 17)
+rep.para("Figure 4.2 shows Sprint 3, the only open sprint, with its dates, goal, the first of its 20 work items and their "
+         "statuses, due dates, estimates and assignees. The full list of v3 items is in Figure C.2.", align="justify")
 rep.h2("4.5 Task Assignment and Scrum Board")
 rep.para("Each item was assigned to the member who did the work: v1 items to Muhammad Areeb Khan, v3 items to Saad Aslam. "
          "Items moved through To Do, In Progress, In Review and Done. In Review meant the code was pushed and waiting for the "
          "other member to check it.", align="justify")
-rep.figure(J + "jira_board.png", "Jira Scrum board for the active sprints", 17)
-rep.para("Figure 4.3 shows the board on 10 December 2026 after the statuses were brought up to date: nothing left in To Do, "
-         "two items in progress (the final demo and this report), the two empty placeholder items created with the Jira "
-         "project still in review, and 23 items done across the active sprints.", align="justify")
+rep.figure(J + "jira_board.png", "Jira Scrum board for Sprint 3", 17)
+rep.para("Figure 4.3 shows the board for Sprint 3, the only sprint still open, on 10 December 2026: nothing in To Do or "
+         "In Review, two items in progress (the final demo and this report) and 18 items done.", align="justify")
 rep.h2("4.6 Sprint Progress Tracking and Review")
 rep.para("Progress was checked on the board and in the project summary, and each sprint ended with a review of the deployed "
          "version. Blocked work was raised in our group chat; the main blocker was the production database error on 9 "
@@ -460,7 +459,9 @@ rep.para("Progress was checked on the board and in the project summary, and each
          "in In Review long after their code was merged, Sprint 2 was never formally started, and the v3 items were entered "
          "into Jira on 10 December from the commit history rather than on the days the work was done (their start and due "
          "dates match the real commit dates). On 10 December we checked every open v1 item against the code, added a comment "
-         "to each naming the file that implements it, and moved it to Done.", align="justify")
+         "to each naming the file that implements it, and moved it to Done. The same day we closed Sprints 0, 1 and 2; Sprint 2 "
+         "had never been started, so it was started and closed at once. Two empty placeholder items made when the project was "
+         "created went back to the backlog.", align="justify")
 rep.figure(J + "jira_status.png", "Status overview from the Jira project summary", 14)
 rep.para("Figure 4.4 shows the status of all 33 work items: 27 done, 3 in progress (the v3 epic, the demo and this report) "
          "and 3 in review (the unused placeholder items). Because sprints were not closed on time, Jira's sprint burndown "
