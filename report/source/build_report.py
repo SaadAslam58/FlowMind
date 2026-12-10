@@ -417,11 +417,11 @@ rep.h2("4.3 Product Backlog")
 rep.para("The backlog below uses the Jira keys directly. EP-01 groups the original v1 stories (they were created without an "
          "epic in Jira); EP-02 is the Jira epic SCRUM-19 for the final product.", align="justify")
 rep.table("Product backlog (selected items)", ["Epic / Story ID", "User Story / Description", "Priority", "Estimate", "Status"], [
-    ["EP-01 / SCRUM-3", "Set up FlowMind frontend using Next.js", "High", "5", "In Review"],
-    ["EP-01 / SCRUM-5", "Set up FlowMind backend using FastAPI", "High", "5", "In Progress"],
-    ["EP-01 / SCRUM-7", "Implement task CRUD operations", "High", "5", "In Review"],
-    ["EP-01 / SCRUM-9", "Implement Kahn's topological sorting", "Highest", "8", "In Review"],
-    ["EP-01 / SCRUM-18", "As a user, I want to create and manage tasks", "Medium", "3", "In Review"],
+    ["EP-01 / SCRUM-3", "Set up FlowMind frontend using Next.js", "High", "5", "Done"],
+    ["EP-01 / SCRUM-5", "Set up FlowMind backend using FastAPI", "High", "5", "Done"],
+    ["EP-01 / SCRUM-7", "Implement task CRUD operations", "High", "5", "Done"],
+    ["EP-01 / SCRUM-9", "Implement Kahn's topological sorting", "Highest", "8", "Done"],
+    ["EP-01 / SCRUM-18", "As a user, I want to create and manage tasks", "Medium", "3", "Done"],
     ["EP-02 / SCRUM-23", "As a student, I want to upload .pptx/.pdf slides or paste text so FlowMind can read them", "High", "5", "Done"],
     ["EP-02 / SCRUM-24", "As a student, I want the AI to write study notes from my slides so that I can revise faster", "Highest", "8", "Done"],
     ["EP-02 / SCRUM-25", "As a student, I want my notes saved by course, searchable and sortable", "High", "5", "Done"],
@@ -437,10 +437,10 @@ rep.h2("4.4 Sprint Planning and Sprint Creation")
 rep.para("Sprints were created on the backlog with a name, dates and a goal, and items were dragged into them. Sprint length "
          "varied between five days and two weeks because it was fitted around our other course deadlines.", align="justify")
 rep.table("Sprints", ["Sprint", "Duration", "Sprint Goal", "Selected Stories / Tasks", "Outcome"], [
-    ["Sprint 0", "13–27 Nov", "Set up the project and workspace", "SCRUM-1, SCRUM-2, SCRUM-4", "Completed (placeholder items left in review)"],
-    ["Sprint 1", "1–6 Dec", "Build the frontend, backend, database and core task management of v1", "SCRUM-3, 5, 6, 7, 18", "Built and deployed; SCRUM-5 not closed in Jira"],
-    ["Sprint 2", "23–27 Nov", "Graph dependencies, topological sort, heap scheduling, cycle detection", "SCRUM-8 to SCRUM-11", "Code delivered in v1; sprint never started in Jira"],
-    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-19 to 34", "v3 delivered; report in progress"],
+    ["Sprint 0", "13–27 Nov", "Set up the project and workspace", "SCRUM-1, SCRUM-2, SCRUM-4", "Set-up done; two empty placeholder items never used"],
+    ["Sprint 1", "1–6 Dec", "Build the frontend, backend, database and core task management of v1", "SCRUM-3, 5, 6, 7, 18", "Built and deployed; all items Done"],
+    ["Sprint 2", "23–27 Nov", "Graph dependencies, topological sort, heap scheduling, cycle detection", "SCRUM-8 to SCRUM-11", "Code delivered in v1; all items Done, sprint never started in Jira"],
+    ["Sprint 3", "30 Nov–11 Dec", "Stack undo, linked-list history, integration testing, demo and documentation; then the v3 epic", "SCRUM-13 to 17, SCRUM-19 to 34", "v3 delivered; demo and report in progress"],
 ], [1.7, 2.3, 5.2, 3.6, 4.2], size=8)
 rep.figure(J + "jira_sprint3.png", "Sprint 3 in the Jira backlog with its dates, goal and selected items", 15)
 rep.para("Figure 4.2 shows Sprint 3 with its dates and goal. Jira hides finished items in the backlog view, so the v3 work "
@@ -450,17 +450,20 @@ rep.para("Each item was assigned to the member who did the work: v1 items to Muh
          "Items moved through To Do, In Progress, In Review and Done. In Review meant the code was pushed and waiting for the "
          "other member to check it.", align="justify")
 rep.figure(J + "jira_board.png", "Jira Scrum board for the active sprints", 17)
-rep.para("Figure 4.3 shows the board on 10 December 2026: one item in To Do (the final demo), two in progress (the v1 backend "
-         "item that was never closed, and this report), ten in review from v1, and fourteen done from v3.", align="justify")
+rep.para("Figure 4.3 shows the board on 10 December 2026 after the statuses were brought up to date: nothing left in To Do, "
+         "two items in progress (the final demo and this report), the two empty placeholder items created with the Jira "
+         "project still in review, and 23 items done across the active sprints.", align="justify")
 rep.h2("4.6 Sprint Progress Tracking and Review")
 rep.para("Progress was checked on the board and in the project summary, and each sprint ended with a review of the deployed "
          "version. Blocked work was raised in our group chat; the main blocker was the production database error on 9 "
-         "December, which we tracked as SCRUM-33 until it was fixed. Being honest about our records: v1 items were left in "
-         "In Review instead of being moved to Done, Sprint 2 was never formally started, and the v3 items were entered into "
-         "Jira on 10 December from the commit history rather than on the days the work was done. Their start and due dates "
-         "match the real commit dates.", align="justify")
+         "December, which we tracked as SCRUM-33 until it was fixed. Being honest about our records: the v1 items stayed "
+         "in In Review long after their code was merged, Sprint 2 was never formally started, and the v3 items were entered "
+         "into Jira on 10 December from the commit history rather than on the days the work was done (their start and due "
+         "dates match the real commit dates). On 10 December we checked every open v1 item against the code, added a comment "
+         "to each naming the file that implements it, and moved it to Done.", align="justify")
 rep.figure(J + "jira_status.png", "Status overview from the Jira project summary", 14)
-rep.para("Figure 4.4 shows the status of all 33 work items. Because sprints were not closed on time, Jira's sprint burndown "
+rep.para("Figure 4.4 shows the status of all 33 work items: 27 done, 3 in progress (the v3 epic, the demo and this report) "
+         "and 3 in review (the unused placeholder items). Because sprints were not closed on time, Jira's sprint burndown "
          "and velocity reports have no useful data, so the status overview is the most accurate progress report we have.", align="justify")
 rep.h2("4.7 Gantt Chart and Project Schedule")
 rep.figure(D + "fig4_5_gantt.png", "Project Gantt chart, 13 November to 12 December 2026", 17)
@@ -783,9 +786,9 @@ rep.table("REST API endpoints", ["Method", "Path", "Purpose"], [
 rep.para("The draw.io source of every diagram (fig3_1_process.drawio to fig5_9_deployment.drawio) is included in the "
          "submission folder 'diagrams'.", align="justify")
 rep.h2("Appendix C: Jira Evidence")
-rep.appendix_figure(J + "jira_sprint1.png", "Sprint 1 in the backlog with goal, dates, estimates and assignees", "C", 14.5)
+rep.appendix_figure(J + "jira_sprint1.png", "Sprint 1 in the backlog with goal, dates, estimates and assignees (captured before the 10 Dec status update)", "C", 14.5)
 rep.appendix_figure(J + "jira_issues.png", "Work items under epic SCRUM-19, all assigned to Saad Aslam and marked Done", "C", 17)
-rep.appendix_figure(J + "jira_sprint2.png", "Sprint 2 (v1 DSA features) in the backlog", "C", 14.5)
+rep.appendix_figure(J + "jira_sprint2.png", "Sprint 2 (v1 DSA features) in the backlog (captured before the 10 Dec status update)", "C", 14.5)
 rep.appendix_figure(J + "jira_issue.png", "Work item SCRUM-28 with description, status, priority and parent epic", "C", 15)
 rep.appendix_figure(J + "jira_timeline.png", "Timeline view showing epic SCRUM-19 and its child items", "C", 15)
 rep.h2("Appendix D: Gantt Chart (Full Size)")
