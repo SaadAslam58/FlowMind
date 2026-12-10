@@ -1,0 +1,17 @@
+TC-01  NFR-04  Pass   161.0 ms  Health check -> 200, database=connected
+TC-02  FR-03   Pass    43.0 ms  Create sample note -> 201, note id 1 'Stacks and Queues' with 4 sections
+TC-03  FR-05   Pass    38.0 ms  Search notes (inverted index) -> search 'LIFO' found note 1; unknown word returned 0 notes
+TC-04  FR-06   Pass   201.9 ms  Sort notes (merge sort) -> 4 sort options return 200; invalid sort returns 422
+TC-05  FR-08   Pass   112.8 ms  Download note as PDF -> 200 application/pdf, 3337 bytes, attachment=True
+TC-06  FR-10   Pass    86.4 ms  Delete and undo (stack) -> deleted -> 404; undo restored 'Stacks and Queues' (id 1); second undo -> 409
+TC-07  FR-11   Pass    15.3 ms  Get test questions -> 200, 8 questions, 4 options each
+TC-08  FR-13   Pass    68.3 ms  Save attempt, 7/8 shows 88% -> 201; best score shown as 88% (7/8); progress keys: activity, activity_count, average_percent, best_percent, notes_count, recent_tes
+TC-09  FR-14   Pass   129.1 ms  Revise-next list (min-heap) -> revise_next has 2 note(s), first = 'Stacks and Queues'; activity items = 8
+TC-10  FR-13   Pass    51.3 ms  Reject invalid scores -> correct > total -> 422; total = 0 -> 422
+TC-11  NFR-05  Pass    26.0 ms  Generate without AI key -> 503 with message: The AI isn't set up yet. Put your OpenAI key after OPENAI_API_KEY= in 
+TC-12  FR-01   Pass   101.2 ms  PDF upload limits -> 4 MB+ file -> 413; non-PDF -> 422
+TC-13  NFR-05  Pass    27.9 ms  Unknown note -> unknown note id -> 404 'Note not found'
+TC-14  NFR-02  Pass    38.2 ms  CORS allow-list -> flowmind-*.vercel.app origin allowed; unknown origin gets no CORS header
+TC-15  NFR-01  Pass   638.5 ms  Response time (local) -> 20 requests: median 31.0 ms, max 36.6 ms (local)
+
+TOTAL 15  PASSED 15  FAILED 0

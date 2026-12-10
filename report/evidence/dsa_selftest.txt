@@ -1,0 +1,21 @@
+FLOWMIND DSA ENGINE TEST
+========================================
+
+1. Linked list (activity):
+[{'action': 'Made notes', 'note_id': 1}, {'action': 'Took a test', 'note_id': 1}] | length: 2
+
+2. Stack (undo delete):
+undo gives back: Stacks | still on stack: 1
+
+3. Inverted index (search):
+search 'stack LIFO': [(1, 3)]
+
+4. Merge sort:
+[1, 2, 3, 5, 8, 9]
+stable: [('Sara', 1), ('Zain', 1), ('Ali', 2), ('Bilal', 2)]
+
+5. Min-heap (revise next):
+['Graphs', 'Queues', 'Recursion']
+
+ALL DSA SELF-TESTS PASSED!
+exit 0
